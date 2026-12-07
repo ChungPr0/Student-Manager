@@ -106,12 +106,11 @@ app/src/main/java/com/nhom9/studentmanager/
 ├── adapter/
 │   ├── StudentAdapter.java
 │   └── GradeAdapter.java
-└── ui/
-    ├── MainActivity.java                # Client: Tìm kiếm, lọc SV + Nút sang Tra cứu điểm & Admin
-    ├── StudentDetailActivity.java       # Client: Chi tiết thông tin SV
-    ├── GradeLookupActivity.java         # Client: Tra cứu điểm theo Mã SV & lọc theo Học kỳ
-    ├── AdminLoginActivity.java          # Admin: Đăng nhập
-    ├── AdminDashboardActivity.java      # Admin: Thống kê + Quản lý nhanh Lớp/Môn học
-    ├── ManageStudentActivity.java       # Admin: CRUD Sinh viên (kèm Dialog Thêm/Sửa)
-    └── ManageGradeActivity.java         # Admin: CRUD Điểm thi (kèm Dialog Thêm/Sửa)
+├── MainActivity.java                    # Client: Tìm kiếm, lọc SV + Nút sang Tra cứu điểm & Admin
+├── StudentDetailActivity.java           # Client: Chi tiết thông tin SV
+├── GradeLookupActivity.java             # Client: Tra cứu điểm theo Mã SV & lọc theo Học kỳ
+├── AdminLoginActivity.java              # Admin: Đăng nhập
+├── AdminDashboardActivity.java          # Admin: Thống kê + Quản lý nhanh Lớp/Môn học
+├── ManageStudentActivity.java           # Admin: CRUD Sinh viên (kèm Dialog Thêm/Sửa)
+└── ManageGradeActivity.java             # Admin: CRUD Điểm thi (kèm Dialog Thêm/Sửa)
 ```
