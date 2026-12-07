@@ -31,3 +31,23 @@
 - **Thành viên 1 (Nhóm trưởng):** Tạo khung Project + Kết nối `MySqlHelper.java` + Các bảng danh mục (`admins`, `faculties`, `school_classes`, `semesters`, `subjects`) + Màn hình Login & Dashboard Admin.
 - **Thành viên 2:** Phụ trách bảng `students` — Tìm kiếm, lọc, xem chi tiết Sinh viên (Client) + Thêm/Sửa/Xóa Sinh viên (Admin).
 - **Thành viên 3:** Phụ trách bảng `grades` — Tra cứu bảng điểm theo Mã SV, tính GPA (Client) + Thêm/Sửa/Xóa Điểm thi (Admin).
+
+---
+
+## 4. Hướng dẫn Bắt đầu cho Thành viên 2 & 3 (Sau khi Pull Code)
+
+### Bước 1: Setup MySQL trên máy cá nhân
+1. Cài **MySQL Server 8.0/8.4 + MySQL Workbench** hoặc **XAMPP** *(không dùng SQL Server)*.
+2. Import [database/qlsv_mysql.sql](database/qlsv_mysql.sql) và tạo user `app_qlsv` / `123456` theo hướng dẫn chi tiết tại mục 4 của [docs/02-thiet-ke-csdl-mysql.md](docs/02-thiet-ke-csdl-mysql.md) *(chú ý bước bật `mysql_native_password=ON` nếu dùng MySQL 8.4)*.
+3. Mở project bằng Android Studio và **Sync Gradle**.
+
+### Bước 2: Dùng sẵn phần chung TV1 đã tạo (`com.nhom9.studentmanager`)
+- `database/MySqlHelper.java`: gọi `MySqlHelper.getConnection()` trong các DAO.
+- `model/`: `Admin`, `Faculty`, `SchoolClass`, `Semester`, `Subject` *(đã cài sẵn `toString()` để đổ trực tiếp vào `Spinner`)*.
+- `dao/AdminDao.java`: `login(username, password)`.
+- `dao/CategoryDao.java`: `getAllFaculties()`, `getAllClasses()`, `getClassesByFaculty(facultyId)`, `getAllSemesters()`, `getAllSubjects()`, `insertClass(...)`, `insertSubject(...)`, và 4 hàm `count*()`.
+- Mọi hàm DAO đều khai báo `throws SQLException` — khi gọi ở Activity phải chạy trên luồng phụ (`ExecutorService`) và bọc `try / catch (SQLException e)` để báo `Toast` khi mất kết nối MySQL.
+
+### Bước 3: Phần việc cần tạo nhánh riêng và code tiếp
+- **Thành viên 2:** tạo nhánh riêng, code trong `com.nhom9.studentmanager` các file: `model/Student.java`, `dao/StudentDao.java`, `adapter/StudentAdapter.java`, `MainActivity`, `StudentDetailActivity`, `ManageStudentActivity`.
+- **Thành viên 3:** tạo nhánh riêng, code trong `com.nhom9.studentmanager` các file: `model/Grade.java`, `dao/GradeDao.java`, `adapter/GradeAdapter.java`, `GradeLookupActivity`, `ManageGradeActivity`.

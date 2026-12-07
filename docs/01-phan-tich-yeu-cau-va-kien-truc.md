@@ -65,7 +65,7 @@ dependencies {
 2. Địa chỉ kết nối trong class `MySqlHelper.java`:
    - Khi chạy trên **Máy ảo Android Studio (Emulator)** kết nối tới MySQL (XAMPP / MySQL Server) trên cùng Laptop: dùng IP **`10.0.2.2`** thay cho `localhost`:
      ```java
-     private static final String URL = "jdbc:mysql://10.0.2.2:3306/qlsv_db?useUnicode=true&characterEncoding=UTF-8&useSSL=false";
+     private static final String URL = "jdbc:mysql://10.0.2.2:3306/qlsv_db?useUnicode=true&characterEncoding=UTF-8&useSSL=false&connectTimeout=5000";
      ```
    - Khi chạy trên **Điện thoại thật**: dùng IP Wi-Fi LAN của Laptop (VD: `192.168.1.10`).
 
@@ -87,7 +87,7 @@ executor.execute(() -> {
 ## 4. Cấu trúc Thư mục Code trong Android Studio
 
 ```text
-app/src/main/java/com/nhom3/qlsv/
+app/src/main/java/com/nhom9/studentmanager/
 ├── database/
 │   └── MySqlHelper.java                 # Hàm getConnection() kết nối JDBC tới MySQL
 ├── model/                               # 7 lớp đối tượng (POJO) tương ứng 7 bảng
