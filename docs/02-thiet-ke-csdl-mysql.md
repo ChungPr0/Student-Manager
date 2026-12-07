@@ -1,7 +1,7 @@
 # THIẾT KẾ CSDL MYSQL (7 BẢNG CHUẨN ĐỒ ÁN)
 **Tên Database:** `qlsv_db`  
 **Bảng mã:** `utf8mb4_unicode_ci` (Hiển thị và tìm kiếm tiếng Việt có dấu)  
-**File Script thực thi:** [qlsv_mysql.sql](file:///d:/Workspace/Other/didong/database/qlsv_mysql.sql)
+**File Script thực thi:** [qlsv_mysql.sql](../database/qlsv_mysql.sql)
 
 ---
 
@@ -127,9 +127,19 @@ ORDER BY sem.id DESC, sub.subject_code ASC;
 
 ---
 
-## 4. Cấu hình User MySQL để Máy ảo Android kết nối không bị chặn
+## 4. Hướng dẫn Import CSDL & Cấu hình User MySQL (Bắt buộc cho cả 3 thành viên)
 
-Mặc định tài khoản `root` của MySQL có thể chặn kết nối từ bên ngoài hoặc dùng chuẩn mã hóa mới trên MySQL 8.0 khiến JDBC `5.1.49` báo lỗi. Để cả 3 thành viên kết nối mượt ngay lần đầu, mở tab **SQL** trong phpMyAdmin (XAMPP) hoặc MySQL Workbench chạy 3 dòng sau:
+> **Lưu ý:** File [qlsv_mysql.sql](../database/qlsv_mysql.sql) viết theo cú pháp **MySQL** (chạy bằng **MySQL Workbench** hoặc **XAMPP / phpMyAdmin**, **không** chạy trên SQL Server / SSMS).
+
+### 4.1. Import file `qlsv_mysql.sql` (MySQL Workbench)
+1. Mở **MySQL Workbench** → kết nối vào Local instance (`127.0.0.1`, cổng `3306`, user `root`).
+2. Chọn **File → Open SQL Script...** → chọn `database/qlsv_mysql.sql`.
+3. Nhấn **`Ctrl + Shift + Enter`** (hoặc bấm biểu tượng tia sét ⚡ **không có chữ I**) để chạy toàn bộ script.
+4. Sang tab **Schemas** bên trái → bấm **Refresh** kiểm tra đã có `qlsv_db` với đủ **7 bảng**.
+
+### 4.2. Tạo User `app_qlsv` để Máy ảo Android kết nối không bị chặn
+
+Mặc định tài khoản `root` chỉ cho phép kết nối từ `localhost` và dùng chuẩn mã hóa mới trên MySQL 8.x khiến JDBC `5.1.49` báo lỗi. Mở tab SQL mới (`Ctrl + T`), bôi đen toàn bộ 3 dòng tương ứng và nhấn **`Ctrl + Shift + Enter`**:
 
 - **Nếu dùng XAMPP (MariaDB):**
   ```sql
@@ -137,10 +147,18 @@ Mặc định tài khoản `root` của MySQL có thể chặn kết nối từ 
   GRANT ALL PRIVILEGES ON qlsv_db.* TO 'app_qlsv'@'%';
   FLUSH PRIVILEGES;
   ```
-- **Nếu dùng MySQL Server 8.0 độc lập:**
+- **Nếu dùng MySQL Server 8.0:**
   ```sql
   CREATE USER IF NOT EXISTS 'app_qlsv'@'%' IDENTIFIED WITH mysql_native_password BY '123456';
   GRANT ALL PRIVILEGES ON qlsv_db.* TO 'app_qlsv'@'%';
   FLUSH PRIVILEGES;
   ```
-Sau đó trong `MySqlHelper.java` dùng thống nhất `USER = "app_qlsv"` và `PASS = "123456"`.
+- **Nếu dùng MySQL Server 8.4** *(bắt buộc bật `mysql_native_password` trước vì mặc định bị tắt)*:
+  1. Mở **PowerShell (Run as Administrator)** và chạy 2 lệnh sau để bật plugin và khởi động lại MySQL:
+     ```powershell
+     Set-Content -Path "C:\Program Files\MySQL\MySQL Server 8.4\my.ini" -Value "[mysqld]`r`nmysql_native_password=ON" -Encoding Ascii
+     Restart-Service MySQL
+     ```
+  2. Quay lại **MySQL Workbench** (mở lại kết nối nếu bị ngắt) rồi chạy 3 dòng tạo user giống bản MySQL 8.0 ở trên.
+
+Sau đó cả nhóm dùng thống nhất cấu hình sẵn trong `MySqlHelper.java` (`10.0.2.2:3306`, `USER = "app_qlsv"`, `PASS = "123456"`). Nếu chạy trên điện thoại thật thì tạm đổi `10.0.2.2` sang IP Wi-Fi của máy tính.

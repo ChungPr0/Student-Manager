@@ -39,7 +39,7 @@ flowchart TD
 **Mục tiêu:** Cả 3 máy import xong `qlsv_db`, Android Studio kết nối thành công tới MySQL trên XAMPP/Workbench và in được danh sách sinh viên ra Logcat.
 - **TV1:**
   - Tạo project Android Studio (Empty Views Activity, **Java**, Min SDK 24), thêm dependency `mysql:mysql-connector-java:5.1.49` và quyền `INTERNET`.
-  - Chạy file [qlsv_mysql.sql](file:///d:/Workspace/Other/didong/database/qlsv_mysql.sql) và tạo user `app_qlsv` / `123456`.
+  - Chạy file [qlsv_mysql.sql](../database/qlsv_mysql.sql) và tạo user `app_qlsv` / `123456`.
   - Code `MySqlHelper.java`, 5 Model danh mục, `AdminDao` và `CategoryDao`.
 - **TV2:** Code `Student.java` và `StudentDao.java` (tìm kiếm theo từ khóa, lọc theo Khoa/Lớp, thêm, sửa, xóa bằng `PreparedStatement`).
 - **TV3:** Code `Grade.java` và `GradeDao.java` (lấy bảng điểm theo `student_code` & `semester_id`, tính GPA tích lũy, hàm quy đổi điểm chữ `A-F`, thêm, sửa, xóa điểm).
