@@ -36,28 +36,50 @@ public class StudentDao {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Student st = new Student();
-                    st.setId(rs.getInt("id"));
-                    st.setStudentCode(rs.getString("student_code"));
-                    st.setFullName(rs.getString("full_name"));
-                    st.setGender(rs.getString("gender"));
-                    st.setDob(rs.getString("dob"));
-                    st.setPhone(rs.getString("phone"));
-                    st.setEmail(rs.getString("email"));
-                    st.setAddress(rs.getString("address"));
-                    st.setStatus(rs.getString("status"));
-                    st.setClassId(rs.getInt("class_id"));
-
-                    st.setClassCode(rs.getString("class_code"));
-                    st.setClassName(rs.getString("class_name"));
-                    st.setHomeroomTeacher(rs.getString("homeroom_teacher"));
-                    st.setFacultyId(rs.getInt("faculty_id"));
-                    st.setFacultyName(rs.getString("faculty_name"));
-                    list.add(st);
+                    list.add(extractStudent(rs));
                 }
             }
         }
         return list;
+    }
+
+    public Student findByStudentCode(String studentCode) throws SQLException {
+        String sql = "SELECT s.*, c.class_code, c.class_name, c.homeroom_teacher, c.faculty_id, f.faculty_name " +
+                "FROM students s " +
+                "JOIN school_classes c ON s.class_id = c.id " +
+                "JOIN faculties f ON c.faculty_id = f.id " +
+                "WHERE LOWER(s.student_code) = LOWER(?)";
+
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, studentCode == null ? "" : studentCode.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return extractStudent(rs);
+                }
+            }
+        }
+        return null;
+    }
+
+    private Student extractStudent(ResultSet rs) throws SQLException {
+        Student st = new Student();
+        st.setId(rs.getInt("id"));
+        st.setStudentCode(rs.getString("student_code"));
+        st.setFullName(rs.getString("full_name"));
+        st.setGender(rs.getString("gender"));
+        st.setDob(rs.getString("dob"));
+        st.setPhone(rs.getString("phone"));
+        st.setEmail(rs.getString("email"));
+        st.setAddress(rs.getString("address"));
+        st.setStatus(rs.getString("status"));
+        st.setClassId(rs.getInt("class_id"));
+        st.setClassCode(rs.getString("class_code"));
+        st.setClassName(rs.getString("class_name"));
+        st.setHomeroomTeacher(rs.getString("homeroom_teacher"));
+        st.setFacultyId(rs.getInt("faculty_id"));
+        st.setFacultyName(rs.getString("faculty_name"));
+        return st;
     }
 
     public boolean isStudentCodeExists(String studentCode, int excludeId) throws SQLException {

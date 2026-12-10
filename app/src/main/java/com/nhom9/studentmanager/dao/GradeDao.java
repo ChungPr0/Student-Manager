@@ -205,7 +205,7 @@ public class GradeDao {
         if (grades == null || grades.isEmpty()) return 0;
         int earnedCredits = 0;
         for (Grade g : grades) {
-            if ("Đạt".equalsIgnoreCase(g.getPassStatus()) || !"F".equalsIgnoreCase(g.getLetterGrade())) {
+            if ("Đạt".equalsIgnoreCase(g.getPassStatus())) {
                 earnedCredits += g.getCredits();
             }
         }

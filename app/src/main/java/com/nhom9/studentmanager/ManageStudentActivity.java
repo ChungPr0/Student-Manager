@@ -80,22 +80,35 @@ public class ManageStudentActivity extends AppCompatActivity {
 
         btnAdminSearchStudent.setOnClickListener(v -> loadStudents());
         btnAddStudent.setOnClickListener(v -> showStudentDialog(null));
+    }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
         loadInitialData();
     }
 
     private void loadInitialData() {
+        String kw = edtAdminSearchStudent.getText().toString();
         executor.execute(() -> {
             try {
                 List<SchoolClass> classes = categoryDao.getAllClasses();
-                List<Student> students = studentDao.searchStudents("", 0, 0);
+                List<Student> students = studentDao.searchStudents(kw, 0, 0);
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
                     classList.clear();
                     classList.addAll(classes);
                     adapter.setData(students);
                 });
             } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "Lỗi tải dữ liệu MySQL!", Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    Toast.makeText(this, "Không kết nối được CSDL MySQL!", Toast.LENGTH_SHORT).show();
+                });
             }
         });
     }
@@ -105,9 +118,19 @@ public class ManageStudentActivity extends AppCompatActivity {
         executor.execute(() -> {
             try {
                 List<Student> students = studentDao.searchStudents(kw, 0, 0);
-                runOnUiThread(() -> adapter.setData(students));
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    adapter.setData(students);
+                });
             } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "Lỗi tìm kiếm!", Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    Toast.makeText(this, "Không kết nối được CSDL MySQL!", Toast.LENGTH_SHORT).show();
+                });
             }
         });
     }
@@ -190,21 +213,28 @@ public class ManageStudentActivity extends AppCompatActivity {
             btnSave.setOnClickListener(v -> {
                 String code = edtCode.getText().toString().trim().toUpperCase();
                 String name = edtName.getText().toString().trim();
+                String dob = edtDob.getText().toString().trim();
 
                 if (code.isEmpty() || name.isEmpty()) {
                     Toast.makeText(this, "Vui lòng nhập đủ Mã SV và Họ tên!", Toast.LENGTH_SHORT).show();
                     return;
                 }
+                if (dob.isEmpty()) {
+                    Toast.makeText(this, "Vui lòng chọn Ngày sinh!", Toast.LENGTH_SHORT).show();
+                    return;
+                }
 
                 String gender = (rgGender.getCheckedRadioButtonId() == R.id.rbFemale) ? "Nữ" : "Nam";
-                String dob = edtDob.getText().toString().trim();
                 SchoolClass selectedClass = (SchoolClass) spnClass.getSelectedItem();
                 String phone = edtPhone.getText().toString().trim();
                 String email = edtEmail.getText().toString().trim();
                 String address = edtAddress.getText().toString().trim();
                 String status = spnStatus.getSelectedItem().toString();
 
-                Student st = isEdit ? existingStudent : new Student();
+                Student st = new Student();
+                if (isEdit) {
+                    st.setId(existingStudent.getId());
+                }
                 st.setStudentCode(code);
                 st.setFullName(name);
                 st.setGender(gender);
@@ -262,5 +292,11 @@ public class ManageStudentActivity extends AppCompatActivity {
                 }))
                 .setNegativeButton("Hủy", null)
                 .show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        executor.shutdown();
     }
 }
