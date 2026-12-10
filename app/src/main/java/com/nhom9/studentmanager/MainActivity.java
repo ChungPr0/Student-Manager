@@ -117,7 +117,11 @@ public class MainActivity extends AppCompatActivity {
         spnFilterFaculty.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                selectedFacultyId = facultyList.get(position).getId();
+                int newFacultyId = facultyList.get(position).getId();
+                if (newFacultyId == selectedFacultyId) {
+                    return;
+                }
+                selectedFacultyId = newFacultyId;
                 updateClassSpinnerByFaculty(selectedFacultyId);
                 loadStudents();
             }
@@ -129,7 +133,11 @@ public class MainActivity extends AppCompatActivity {
         spnFilterClass.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                selectedClassId = filteredClassList.get(position).getId();
+                int newClassId = filteredClassList.get(position).getId();
+                if (newClassId == selectedClassId) {
+                    return;
+                }
+                selectedClassId = newClassId;
                 loadStudents();
             }
 
@@ -156,6 +164,9 @@ public class MainActivity extends AppCompatActivity {
                 List<SchoolClass> classes = categoryDao.getAllClasses();
 
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
                     facultyList.clear();
                     Faculty allFac = new Faculty();
                     allFac.setId(0);
@@ -204,12 +215,26 @@ public class MainActivity extends AppCompatActivity {
             try {
                 List<Student> result = studentDao.searchStudents(keyword, selectedFacultyId, selectedClassId);
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
                     adapter.setData(result);
                     tvStudentCount.setText("Tìm thấy: " + result.size() + " sinh viên");
                 });
             } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "Lỗi tải danh sách SV: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    Toast.makeText(this, "Không kết nối được CSDL MySQL!", Toast.LENGTH_SHORT).show();
+                });
             }
         });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        executor.shutdown();
     }
 }

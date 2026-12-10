@@ -7,7 +7,7 @@ appcompat = "1.8.0"
 material = "1.14.0"
 activityKtx = "1.13.0"
 constraintlayout = "2.2.2"
-mysqlConnector = "8.0.33"
+mysqlConnector = "5.1.49"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
