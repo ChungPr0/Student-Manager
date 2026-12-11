@@ -126,6 +126,34 @@ public class CategoryDao {
         return list;
     }
 
+    public boolean isClassCodeExists(String classCode) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM school_classes WHERE LOWER(class_code) = LOWER(?)";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, classCode == null ? "" : classCode.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean isSubjectCodeExists(String subjectCode) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM subjects WHERE LOWER(subject_code) = LOWER(?)";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, subjectCode == null ? "" : subjectCode.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+        return false;
+    }
+
     public boolean insertClass(SchoolClass schoolClass) throws SQLException {
         String sql = "INSERT INTO school_classes (class_code, class_name, course_year, homeroom_teacher, faculty_id) " +
                 "VALUES (?, ?, ?, ?, ?)";
