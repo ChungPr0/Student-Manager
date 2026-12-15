@@ -185,6 +185,13 @@
             android:text="Quản lý Điểm thi" />
 
         <Button
+            android:id="@+id/btnManageFaculty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:text="Quản lý Khoa" />
+
+        <Button
             android:id="@+id/btnManageClass"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -195,8 +202,15 @@
             android:id="@+id/btnManageSubject"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="10dp"
             android:text="Quản lý Môn học" />
+
+        <Button
+            android:id="@+id/btnManageSemester"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="Quản lý Học kỳ" />
 
         <Button
             android:id="@+id/btnLogout"

@@ -16,6 +16,7 @@
             android:layout_marginBottom="8dp"
             android:hint="Mã lớp (VD: CNTT03-K24) *"
             android:inputType="textCapCharacters"
+            android:maxLength="30"
             android:minHeight="48dp" />
 
         <EditText
@@ -25,6 +26,7 @@
             android:layout_marginBottom="8dp"
             android:hint="Tên lớp *"
             android:inputType="text"
+            android:maxLength="120"
             android:minHeight="48dp" />
 
         <EditText
@@ -34,6 +36,7 @@
             android:layout_marginBottom="8dp"
             android:hint="Niên khóa (VD: 2024-2028) *"
             android:inputType="text"
+            android:maxLength="20"
             android:minHeight="48dp" />
 
         <EditText
@@ -43,6 +46,7 @@
             android:layout_marginBottom="12dp"
             android:hint="Cố vấn học tập"
             android:inputType="textPersonName"
+            android:maxLength="100"
             android:minHeight="48dp" />
 
         <TextView

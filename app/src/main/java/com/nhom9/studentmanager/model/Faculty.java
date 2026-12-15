@@ -1,5 +1,7 @@
 package com.nhom9.studentmanager.model;
 
+import androidx.annotation.NonNull;
+
 public class Faculty {
     private int id;
     private String facultyCode;
@@ -48,6 +50,7 @@ public class Faculty {
         this.phone = phone;
     }
 
+    @NonNull
     @Override
     public String toString() {
         return facultyName != null ? facultyName : "";

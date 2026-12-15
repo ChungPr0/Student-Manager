@@ -126,11 +126,79 @@ public class CategoryDao {
         return list;
     }
 
+    public boolean isFacultyCodeExists(String facultyCode, int excludeId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM faculties WHERE LOWER(faculty_code) = LOWER(?) AND id != ?";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, facultyCode == null ? "" : facultyCode.trim());
+            ps.setInt(2, excludeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean insertFaculty(Faculty faculty) throws SQLException {
+        String sql = "INSERT INTO faculties (faculty_code, faculty_name, phone) VALUES (?, ?, ?)";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, faculty.getFacultyCode());
+            ps.setString(2, faculty.getFacultyName());
+            ps.setString(3, faculty.getPhone());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean updateFaculty(Faculty faculty) throws SQLException {
+        String sql = "UPDATE faculties SET faculty_code = ?, faculty_name = ?, phone = ? WHERE id = ?";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, faculty.getFacultyCode());
+            ps.setString(2, faculty.getFacultyName());
+            ps.setString(3, faculty.getPhone());
+            ps.setInt(4, faculty.getId());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean isFacultyInUse(int facultyId) throws SQLException {
+        String sql = "SELECT (SELECT COUNT(*) FROM school_classes WHERE faculty_id = ?) " +
+                "+ (SELECT COUNT(*) FROM subjects WHERE faculty_id = ?)";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, facultyId);
+            ps.setInt(2, facultyId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean deleteFaculty(int id) throws SQLException {
+        String sql = "DELETE FROM faculties WHERE id = ?";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     public boolean isClassCodeExists(String classCode) throws SQLException {
-        String sql = "SELECT COUNT(*) FROM school_classes WHERE LOWER(class_code) = LOWER(?)";
+        return isClassCodeExists(classCode, 0);
+    }
+
+    public boolean isClassCodeExists(String classCode, int excludeId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM school_classes WHERE LOWER(class_code) = LOWER(?) AND id != ?";
         try (Connection conn = MySqlHelper.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, classCode == null ? "" : classCode.trim());
+            ps.setInt(2, excludeId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     return rs.getInt(1) > 0;
@@ -141,10 +209,30 @@ public class CategoryDao {
     }
 
     public boolean isSubjectCodeExists(String subjectCode) throws SQLException {
-        String sql = "SELECT COUNT(*) FROM subjects WHERE LOWER(subject_code) = LOWER(?)";
+        return isSubjectCodeExists(subjectCode, 0);
+    }
+
+    public boolean isSubjectCodeExists(String subjectCode, int excludeId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM subjects WHERE LOWER(subject_code) = LOWER(?) AND id != ?";
         try (Connection conn = MySqlHelper.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, subjectCode == null ? "" : subjectCode.trim());
+            ps.setInt(2, excludeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean isSemesterCodeExists(String semesterCode, int excludeId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM semesters WHERE LOWER(semester_code) = LOWER(?) AND id != ?";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, semesterCode == null ? "" : semesterCode.trim());
+            ps.setInt(2, excludeId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     return rs.getInt(1) > 0;
@@ -168,6 +256,44 @@ public class CategoryDao {
         }
     }
 
+    public boolean updateClass(SchoolClass schoolClass) throws SQLException {
+        String sql = "UPDATE school_classes SET class_code = ?, class_name = ?, course_year = ?, " +
+                "homeroom_teacher = ?, faculty_id = ? WHERE id = ?";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, schoolClass.getClassCode());
+            ps.setString(2, schoolClass.getClassName());
+            ps.setString(3, schoolClass.getCourseYear());
+            ps.setString(4, schoolClass.getHomeroomTeacher());
+            ps.setInt(5, schoolClass.getFacultyId());
+            ps.setInt(6, schoolClass.getId());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean isClassInUse(int classId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM students WHERE class_id = ?";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, classId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean deleteClass(int id) throws SQLException {
+        String sql = "DELETE FROM school_classes WHERE id = ?";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     public boolean insertSubject(Subject subject) throws SQLException {
         String sql = "INSERT INTO subjects (subject_code, subject_name, credits, faculty_id) " +
                 "VALUES (?, ?, ?, ?)";
@@ -177,6 +303,88 @@ public class CategoryDao {
             ps.setString(2, subject.getSubjectName());
             ps.setInt(3, subject.getCredits());
             ps.setInt(4, subject.getFacultyId());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean updateSubject(Subject subject) throws SQLException {
+        String sql = "UPDATE subjects SET subject_code = ?, subject_name = ?, credits = ?, faculty_id = ? WHERE id = ?";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, subject.getSubjectCode());
+            ps.setString(2, subject.getSubjectName());
+            ps.setInt(3, subject.getCredits());
+            ps.setInt(4, subject.getFacultyId());
+            ps.setInt(5, subject.getId());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean isSubjectInUse(int subjectId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM grades WHERE subject_id = ?";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, subjectId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean deleteSubject(int id) throws SQLException {
+        String sql = "DELETE FROM subjects WHERE id = ?";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean insertSemester(Semester semester) throws SQLException {
+        String sql = "INSERT INTO semesters (semester_code, semester_name, academic_year) VALUES (?, ?, ?)";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, semester.getSemesterCode());
+            ps.setString(2, semester.getSemesterName());
+            ps.setString(3, semester.getAcademicYear());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean updateSemester(Semester semester) throws SQLException {
+        String sql = "UPDATE semesters SET semester_code = ?, semester_name = ?, academic_year = ? WHERE id = ?";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, semester.getSemesterCode());
+            ps.setString(2, semester.getSemesterName());
+            ps.setString(3, semester.getAcademicYear());
+            ps.setInt(4, semester.getId());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean isSemesterInUse(int semesterId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM grades WHERE semester_id = ?";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, semesterId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean deleteSemester(int id) throws SQLException {
+        String sql = "DELETE FROM semesters WHERE id = ?";
+        try (Connection conn = MySqlHelper.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         }
     }
