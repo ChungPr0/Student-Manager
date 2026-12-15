@@ -2,33 +2,53 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="16dp">
+    android:background="@color/bg_dialog">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="14dp">
 
-        <EditText
-            android:id="@+id/edtDialogStudentCode"
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/AppInputBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Mã sinh viên (VD: SV23009) *"
-            android:inputType="textCapCharacters" />
+            android:layout_marginBottom="10dp"
+            android:hint="Mã sinh viên (VD: SV23009) *">
 
-        <EditText
-            android:id="@+id/edtDialogFullName"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtDialogStudentCode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapCharacters"
+                android:textColor="@color/text_dark" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/AppInputBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Họ và tên *"
-            android:inputType="textPersonName" />
+            android:layout_marginBottom="10dp"
+            android:hint="Họ và tên *">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtDialogFullName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textPersonName"
+                android:textColor="@color/text_dark" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <RadioGroup
             android:id="@+id/rgDialogGender"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_input"
             android:orientation="horizontal"
-            android:layout_marginTop="4dp">
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="4dp">
 
             <RadioButton
                 android:id="@+id/rbMale"
@@ -45,56 +65,94 @@
                 android:text="Nữ" />
         </RadioGroup>
 
-        <EditText
-            android:id="@+id/edtDialogDob"
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/AppInputBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:focusable="false"
-            android:clickable="true"
-            android:hint="Ngày sinh (Bấm để chọn)" />
+            android:layout_marginBottom="10dp"
+            android:hint="Ngày sinh (Bấm để chọn) *">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtDialogDob"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="false"
+                android:textColor="@color/text_dark" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Lớp hành chính:"
+            android:layout_marginBottom="4dp"
+            android:text="Lớp hành chính *"
+            android:textColor="@color/primary"
             android:textStyle="bold" />
 
         <Spinner
             android:id="@+id/spnDialogClass"
             android:layout_width="match_parent"
-            android:layout_height="44dp" />
+            android:layout_height="46dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_input" />
 
-        <EditText
-            android:id="@+id/edtDialogPhone"
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/AppInputBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Số điện thoại"
-            android:inputType="phone" />
+            android:layout_marginBottom="10dp"
+            android:hint="Số điện thoại">
 
-        <EditText
-            android:id="@+id/edtDialogEmail"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtDialogPhone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="phone"
+                android:textColor="@color/text_dark" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/AppInputBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Email"
-            android:inputType="textEmailAddress" />
+            android:layout_marginBottom="10dp"
+            android:hint="Email">
 
-        <EditText
-            android:id="@+id/edtDialogAddress"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtDialogEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textEmailAddress"
+                android:textColor="@color/text_dark" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/AppInputBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Quê quán" />
+            android:layout_marginBottom="10dp"
+            android:hint="Quê quán">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtDialogAddress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:textColor="@color/text_dark" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Trạng thái học tập:"
+            android:layout_marginBottom="4dp"
+            android:text="Trạng thái học tập"
+            android:textColor="@color/primary"
             android:textStyle="bold" />
 
         <Spinner
             android:id="@+id/spnDialogStatus"
             android:layout_width="match_parent"
-            android:layout_height="44dp" />
+            android:layout_height="46dp"
+            android:background="@drawable/bg_input" />
     </LinearLayout>
 </ScrollView>
