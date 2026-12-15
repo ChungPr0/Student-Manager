@@ -99,17 +99,14 @@ public class MainActivity extends AppCompatActivity {
     private void setupEvents() {
         btnSearchStudent.setOnClickListener(v -> loadStudents());
 
-        // Mở màn hình Tra cứu điểm của TV3 (tìm động theo tên class để tránh lỗi đỏ khi TV3 chưa push)
         btnGoGradeLookup.setOnClickListener(v -> openActivityByName(
                 "com.nhom9.studentmanager.GradeLookupActivity", null, null));
 
-        // Mở màn hình Login Admin của TV1 (hoặc mở thẳng ManageStudentActivity nếu TV1 chưa tạo Login)
         btnGoAdmin.setOnClickListener(v -> {
             try {
                 Class<?> loginCls = Class.forName("com.nhom9.studentmanager.AdminLoginActivity");
                 startActivity(new Intent(MainActivity.this, loginCls));
             } catch (ClassNotFoundException e) {
-                // Tạm mở thẳng màn hình Quản lý SV để test CRUD khi TV1 chưa push AdminLoginActivity
                 startActivity(new Intent(MainActivity.this, ManageStudentActivity.class));
             }
         });
@@ -174,9 +171,7 @@ public class MainActivity extends AppCompatActivity {
                     facultyList.add(allFac);
                     facultyList.addAll(faculties);
 
-                    ArrayAdapter<Faculty> facAdapter = new ArrayAdapter<>(
-                            this, android.R.layout.simple_spinner_item, facultyList);
-                    facAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                    ArrayAdapter<Faculty> facAdapter = DialogHelper.createSpinnerAdapter(this, facultyList);
                     spnFilterFaculty.setAdapter(facAdapter);
 
                     allClassList.clear();
@@ -202,9 +197,7 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        ArrayAdapter<SchoolClass> clsAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, filteredClassList);
-        clsAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<SchoolClass> clsAdapter = DialogHelper.createSpinnerAdapter(this, filteredClassList);
         spnFilterClass.setAdapter(clsAdapter);
         selectedClassId = 0;
     }

@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
@@ -34,10 +35,12 @@ public class AdminLoginActivity extends AppCompatActivity {
         etPassword = findViewById(R.id.etPassword);
         btnLogin = findViewById(R.id.btnLogin);
         Button btnBack = findViewById(R.id.btnBack);
+        ImageButton btnHeaderBack = findViewById(R.id.btnLoginHeaderBack);
         progressBar = findViewById(R.id.progressBar);
 
         btnLogin.setOnClickListener(v -> handleLogin());
         btnBack.setOnClickListener(v -> finish());
+        btnHeaderBack.setOnClickListener(v -> finish());
     }
 
     private void handleLogin() {

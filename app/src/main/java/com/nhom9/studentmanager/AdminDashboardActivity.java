@@ -1,17 +1,16 @@
 package com.nhom9.studentmanager;
 
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.nhom9.studentmanager.dao.CategoryDao;
@@ -22,6 +21,7 @@ import com.nhom9.studentmanager.model.Subject;
 
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -49,31 +49,29 @@ public class AdminDashboardActivity extends AppCompatActivity {
         tvStudentCount = findViewById(R.id.tvStudentCount);
         tvSubjectCount = findViewById(R.id.tvSubjectCount);
 
-        Button btnManageStudent = findViewById(R.id.btnManageStudent);
-        Button btnManageGrade = findViewById(R.id.btnManageGrade);
-        Button btnManageFaculty = findViewById(R.id.btnManageFaculty);
-        Button btnManageClass = findViewById(R.id.btnManageClass);
-        Button btnManageSubject = findViewById(R.id.btnManageSubject);
-        Button btnManageSemester = findViewById(R.id.btnManageSemester);
-        Button btnLogout = findViewById(R.id.btnLogout);
-
         String adminName = getIntent().getStringExtra("admin_name");
         if (adminName != null && !adminName.isEmpty()) {
             tvAdminName.setText("Xin chào, " + adminName);
         }
 
-        btnManageStudent.setOnClickListener(v ->
-                startActivity(new Intent(this, ManageStudentActivity.class))
-        );
-        btnManageGrade.setOnClickListener(v -> openActivityIfExists(
+        findViewById(R.id.btnDashboardBack).setOnClickListener(v -> finish());
+        findViewById(R.id.btnLogout).setOnClickListener(v -> finish());
+
+        findViewById(R.id.cardStatFaculty).setOnClickListener(v -> openFacultyListDialog());
+        findViewById(R.id.cardStatClass).setOnClickListener(v -> openClassListDialog());
+        findViewById(R.id.cardStatStudent).setOnClickListener(v ->
+                startActivity(new Intent(this, ManageStudentActivity.class)));
+        findViewById(R.id.cardStatSubject).setOnClickListener(v -> openSubjectListDialog());
+
+        findViewById(R.id.btnManageStudent).setOnClickListener(v ->
+                startActivity(new Intent(this, ManageStudentActivity.class)));
+        findViewById(R.id.btnManageGrade).setOnClickListener(v -> openActivityIfExists(
                 "com.nhom9.studentmanager.ManageGradeActivity",
-                "Chức năng Quản lý Điểm thi chưa sẵn sàng"
-        ));
-        btnManageFaculty.setOnClickListener(v -> openFacultyListDialog());
-        btnManageClass.setOnClickListener(v -> openClassListDialog());
-        btnManageSubject.setOnClickListener(v -> openSubjectListDialog());
-        btnManageSemester.setOnClickListener(v -> openSemesterListDialog());
-        btnLogout.setOnClickListener(v -> finish());
+                "Chức năng Quản lý Điểm thi chưa sẵn sàng"));
+        findViewById(R.id.btnManageFaculty).setOnClickListener(v -> openFacultyListDialog());
+        findViewById(R.id.btnManageClass).setOnClickListener(v -> openClassListDialog());
+        findViewById(R.id.btnManageSubject).setOnClickListener(v -> openSubjectListDialog());
+        findViewById(R.id.btnManageSemester).setOnClickListener(v -> openSemesterListDialog());
     }
 
     @Override
@@ -89,11 +87,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
                 int classCount = categoryDao.countClasses();
                 int studentCount = categoryDao.countStudents();
                 int subjectCount = categoryDao.countSubjects();
-
-                runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
+                runOnUi(() -> {
                     tvFacultyCount.setText(String.valueOf(facultyCount));
                     tvClassCount.setText(String.valueOf(classCount));
                     tvStudentCount.setText(String.valueOf(studentCount));
@@ -105,49 +99,36 @@ public class AdminDashboardActivity extends AppCompatActivity {
         });
     }
 
-    // ==================== QUẢN LÝ KHOA ====================
-
     private void openFacultyListDialog() {
-        if (isLoadingDialog) {
-            return;
-        }
+        if (isLoadingDialog) return;
         isLoadingDialog = true;
         executor.execute(() -> {
             try {
-                List<Faculty> faculties = categoryDao.getAllFaculties();
-                String[] items = new String[faculties.size()];
-                for (int i = 0; i < faculties.size(); i++) {
-                    Faculty faculty = faculties.get(i);
-                    String phone = faculty.getPhone() != null ? faculty.getPhone().trim() : "";
-                    items[i] = faculty.getFacultyCode() + " - " + faculty.getFacultyName()
-                            + (phone.isEmpty() ? "" : "\nSĐT: " + phone);
+                List<Faculty> list = categoryDao.getAllFaculties();
+                List<String> codes = new ArrayList<>();
+                List<String> titles = new ArrayList<>();
+                List<String> subs = new ArrayList<>();
+                for (Faculty f : list) {
+                    codes.add(f.getFacultyCode());
+                    titles.add(f.getFacultyName());
+                    String phone = f.getPhone() != null ? f.getPhone().trim() : "";
+                    subs.add(phone.isEmpty() ? "" : "SĐT: " + phone);
                 }
-
-                runOnUiThread(() -> {
+                runOnUi(() -> {
                     isLoadingDialog = false;
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                            .setTitle("Danh sách Khoa (" + faculties.size() + ")")
-                            .setPositiveButton("+ Thêm khoa", (d, w) -> showFacultyDialog(null))
-                            .setNegativeButton("Đóng", null);
-                    if (items.length == 0) {
-                        builder.setMessage("Chưa có khoa nào.");
-                    } else {
-                        builder.setItems(items, (d, which) -> {
-                            Faculty selected = faculties.get(which);
-                            showActionDialog(
-                                    selected.getFacultyCode() + " - " + selected.getFacultyName(),
-                                    () -> showFacultyDialog(selected),
-                                    () -> confirmDeleteFaculty(selected)
-                            );
-                        });
-                    }
-                    builder.show();
+                    DialogHelper.showListDialog(
+                            this,
+                            "Danh sách Khoa (" + list.size() + ")",
+                            codes, titles, subs,
+                            "Chưa có khoa nào.",
+                            "+ Thêm khoa",
+                            () -> showFacultyDialog(null),
+                            i -> showFacultyDialog(list.get(i)),
+                            i -> confirmDeleteFaculty(list.get(i))
+                    );
                 });
             } catch (SQLException e) {
-                runOnUiThread(() -> isLoadingDialog = false);
+                runOnUi(() -> isLoadingDialog = false);
                 showDbError();
             }
         });
@@ -156,118 +137,92 @@ public class AdminDashboardActivity extends AppCompatActivity {
     private void showFacultyDialog(Faculty existing) {
         boolean isEdit = existing != null;
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_faculty, null);
-        EditText etFacultyCode = view.findViewById(R.id.etFacultyCode);
-        EditText etFacultyName = view.findViewById(R.id.etFacultyName);
-        EditText etFacultyPhone = view.findViewById(R.id.etFacultyPhone);
+        EditText etCode = view.findViewById(R.id.etFacultyCode);
+        EditText etName = view.findViewById(R.id.etFacultyName);
+        EditText etPhone = view.findViewById(R.id.etFacultyPhone);
 
         if (isEdit) {
-            etFacultyCode.setText(existing.getFacultyCode());
-            etFacultyName.setText(existing.getFacultyName());
-            etFacultyPhone.setText(existing.getPhone() != null ? existing.getPhone() : "");
+            etCode.setText(existing.getFacultyCode());
+            etName.setText(existing.getFacultyName());
+            etPhone.setText(existing.getPhone() != null ? existing.getPhone() : "");
         }
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(isEdit ? "Cập nhật Khoa" : "Thêm Khoa mới")
-                .setView(view)
-                .setPositiveButton("Lưu", null)
-                .setNegativeButton("Hủy", null)
-                .create();
+        AlertDialog dialog = DialogHelper.showFormDialog(
+                this,
+                isEdit ? "Cập nhật Khoa" : "Thêm Khoa mới",
+                view,
+                "Lưu",
+                this::openFacultyListDialog
+        );
 
-        dialog.setOnShowListener(d -> {
-            Button btnSave = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            btnSave.setOnClickListener(v -> {
-                String code = etFacultyCode.getText().toString().trim().toUpperCase(Locale.ROOT);
-                String name = etFacultyName.getText().toString().trim();
-                String phone = etFacultyPhone.getText().toString().trim();
-
-                if (code.isEmpty() || name.isEmpty()) {
-                    Toast.makeText(this, "Vui lòng nhập đủ Mã khoa và Tên khoa!", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                btnSave.setEnabled(false);
-                int excludeId = isEdit ? existing.getId() : 0;
-                executor.execute(() -> {
-                    try {
-                        if (categoryDao.isFacultyCodeExists(code, excludeId)) {
-                            runOnUiThread(() -> {
-                                if (isFinishing() || isDestroyed()) {
-                                    return;
-                                }
-                                btnSave.setEnabled(true);
-                                Toast.makeText(this, "Mã khoa " + code + " đã tồn tại!", Toast.LENGTH_SHORT).show();
-                            });
-                            return;
-                        }
-
-                        Faculty faculty = new Faculty(excludeId, code, name, phone);
-                        boolean success = isEdit
-                                ? categoryDao.updateFaculty(faculty)
-                                : categoryDao.insertFaculty(faculty);
-
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
-                            if (success) {
-                                Toast.makeText(this,
-                                        isEdit ? "Cập nhật khoa thành công!" : "Thêm khoa thành công!",
-                                        Toast.LENGTH_SHORT).show();
-                                dialog.dismiss();
-                                loadStatistics();
-                                openFacultyListDialog();
-                            } else {
-                                btnSave.setEnabled(true);
-                                Toast.makeText(this,
-                                        isEdit ? "Cập nhật khoa thất bại!" : "Thêm khoa thất bại!",
-                                        Toast.LENGTH_SHORT).show();
-                            }
-                        });
-                    } catch (SQLIntegrityConstraintViolationException e) {
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
+        Button btnSave = dialog.findViewById(R.id.btnDialogPositive);
+        btnSave.setOnClickListener(v -> {
+            String code = etCode.getText().toString().trim().toUpperCase(Locale.ROOT);
+            String name = etName.getText().toString().trim();
+            String phone = etPhone.getText().toString().trim();
+            if (code.isEmpty() || name.isEmpty()) {
+                showToast("Vui lòng nhập đủ Mã khoa và Tên khoa!");
+                return;
+            }
+            btnSave.setEnabled(false);
+            int id = isEdit ? existing.getId() : 0;
+            executor.execute(() -> {
+                try {
+                    if (categoryDao.isFacultyCodeExists(code, id)) {
+                        runOnUi(() -> {
                             btnSave.setEnabled(true);
-                            Toast.makeText(this, "Mã khoa " + code + " đã tồn tại!", Toast.LENGTH_SHORT).show();
+                            showToast("Mã khoa " + code + " đã tồn tại!");
                         });
-                    } catch (SQLException e) {
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
-                            btnSave.setEnabled(true);
-                            Toast.makeText(this, "Không kết nối được CSDL MySQL!", Toast.LENGTH_SHORT).show();
-                        });
+                        return;
                     }
-                });
+                    Faculty faculty = new Faculty(id, code, name, phone);
+                    boolean ok = isEdit ? categoryDao.updateFaculty(faculty) : categoryDao.insertFaculty(faculty);
+                    runOnUi(() -> {
+                        if (ok) {
+                            showToast(isEdit ? "Cập nhật khoa thành công!" : "Thêm khoa thành công!");
+                            dialog.dismiss();
+                            loadStatistics();
+                            openFacultyListDialog();
+                        } else {
+                            btnSave.setEnabled(true);
+                            showToast("Lưu khoa thất bại!");
+                        }
+                    });
+                } catch (SQLIntegrityConstraintViolationException e) {
+                    runOnUi(() -> {
+                        btnSave.setEnabled(true);
+                        showToast("Mã khoa " + code + " đã tồn tại!");
+                    });
+                } catch (SQLException e) {
+                    runOnUi(() -> btnSave.setEnabled(true));
+                    showDbError();
+                }
             });
         });
-
-        dialog.show();
     }
 
     private void confirmDeleteFaculty(Faculty faculty) {
-        new AlertDialog.Builder(this)
-                .setTitle("Xác nhận xóa")
-                .setMessage("Bạn có chắc muốn xóa khoa " + faculty.getFacultyCode() + " - " + faculty.getFacultyName() + "?")
-                .setPositiveButton("Xóa", (d, w) -> executor.execute(() -> {
+        DialogHelper.showDeleteDialog(
+                this,
+                "Xác nhận xóa",
+                "Bạn có chắc muốn xóa khoa " + faculty.getFacultyCode() + " - " + faculty.getFacultyName() + "?",
+                () -> executor.execute(() -> {
                     try {
                         if (categoryDao.isFacultyInUse(faculty.getId())) {
-                            showToast("Không thể xóa: Khoa này đang có Lớp học hoặc Môn học!");
+                            runOnUi(() -> {
+                                showToast("Không thể xóa: Khoa này đang có Lớp học hoặc Môn học!");
+                                openFacultyListDialog();
+                            });
                             return;
                         }
                         boolean deleted = categoryDao.deleteFaculty(faculty.getId());
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
+                        runOnUi(() -> {
                             if (deleted) {
-                                Toast.makeText(this, "Đã xóa khoa!", Toast.LENGTH_SHORT).show();
+                                showToast("Đã xóa khoa!");
                                 loadStatistics();
                                 openFacultyListDialog();
                             } else {
-                                Toast.makeText(this, "Xóa khoa thất bại!", Toast.LENGTH_SHORT).show();
+                                showToast("Xóa khoa thất bại!");
                             }
                         });
                     } catch (SQLIntegrityConstraintViolationException e) {
@@ -275,59 +230,46 @@ public class AdminDashboardActivity extends AppCompatActivity {
                     } catch (SQLException e) {
                         showDbError();
                     }
-                }))
-                .setNegativeButton("Hủy", null)
-                .show();
+                }),
+                this::openFacultyListDialog
+        );
     }
 
-    // ==================== QUẢN LÝ LỚP HỌC ====================
-
     private void openClassListDialog() {
-        if (isLoadingDialog) {
-            return;
-        }
+        if (isLoadingDialog) return;
         isLoadingDialog = true;
         executor.execute(() -> {
             try {
-                List<SchoolClass> classes = categoryDao.getAllClasses();
+                List<SchoolClass> list = categoryDao.getAllClasses();
                 List<Faculty> faculties = categoryDao.getAllFaculties();
                 Map<Integer, String> facultyMap = buildFacultyMap(faculties);
 
-                String[] items = new String[classes.size()];
-                for (int i = 0; i < classes.size(); i++) {
-                    SchoolClass sc = classes.get(i);
-                    String facultyName = facultyMap.getOrDefault(sc.getFacultyId(), "");
+                List<String> codes = new ArrayList<>();
+                List<String> titles = new ArrayList<>();
+                List<String> subs = new ArrayList<>();
+                for (SchoolClass sc : list) {
+                    codes.add(sc.getClassCode());
+                    titles.add(sc.getClassName());
                     String teacher = sc.getHomeroomTeacher() != null ? sc.getHomeroomTeacher().trim() : "";
-                    items[i] = sc.getClassCode() + " - " + sc.getClassName()
-                            + "\n" + facultyName + " | Khóa: " + sc.getCourseYear()
-                            + (teacher.isEmpty() ? "" : " | CVHT: " + teacher);
+                    String sub = facultyMap.getOrDefault(sc.getFacultyId(), "") + " | Khóa: " + sc.getCourseYear();
+                    if (!teacher.isEmpty()) sub += "\nCVHT: " + teacher;
+                    subs.add(sub);
                 }
-
-                runOnUiThread(() -> {
+                runOnUi(() -> {
                     isLoadingDialog = false;
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                            .setTitle("Danh sách Lớp học (" + classes.size() + ")")
-                            .setPositiveButton("+ Thêm lớp", (d, w) -> showClassDialog(null, faculties))
-                            .setNegativeButton("Đóng", null);
-                    if (items.length == 0) {
-                        builder.setMessage("Chưa có lớp học nào.");
-                    } else {
-                        builder.setItems(items, (d, which) -> {
-                            SchoolClass selected = classes.get(which);
-                            showActionDialog(
-                                    selected.getClassCode() + " - " + selected.getClassName(),
-                                    () -> showClassDialog(selected, faculties),
-                                    () -> confirmDeleteClass(selected)
-                            );
-                        });
-                    }
-                    builder.show();
+                    DialogHelper.showListDialog(
+                            this,
+                            "Danh sách Lớp học (" + list.size() + ")",
+                            codes, titles, subs,
+                            "Chưa có lớp học nào.",
+                            "+ Thêm lớp",
+                            () -> showClassDialog(null, faculties),
+                            i -> showClassDialog(list.get(i), faculties),
+                            i -> confirmDeleteClass(list.get(i))
+                    );
                 });
             } catch (SQLException e) {
-                runOnUiThread(() -> isLoadingDialog = false);
+                runOnUi(() -> isLoadingDialog = false);
                 showDbError();
             }
         });
@@ -335,133 +277,105 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
     private void showClassDialog(SchoolClass existing, List<Faculty> faculties) {
         if (faculties.isEmpty()) {
-            Toast.makeText(this, "Chưa có dữ liệu Khoa!", Toast.LENGTH_SHORT).show();
+            showToast("Chưa có dữ liệu Khoa!");
             return;
         }
-
         boolean isEdit = existing != null;
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_add_class, null);
-        EditText etClassCode = view.findViewById(R.id.etClassCode);
-        EditText etClassName = view.findViewById(R.id.etClassName);
-        EditText etCourseYear = view.findViewById(R.id.etCourseYear);
-        EditText etHomeroomTeacher = view.findViewById(R.id.etHomeroomTeacher);
-        Spinner spnClassFaculty = view.findViewById(R.id.spnClassFaculty);
-
-        ArrayAdapter<Faculty> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, faculties);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spnClassFaculty.setAdapter(adapter);
+        EditText etCode = view.findViewById(R.id.etClassCode);
+        EditText etName = view.findViewById(R.id.etClassName);
+        EditText etYear = view.findViewById(R.id.etCourseYear);
+        EditText etTeacher = view.findViewById(R.id.etHomeroomTeacher);
+        Spinner spnFaculty = view.findViewById(R.id.spnClassFaculty);
+        spnFaculty.setAdapter(DialogHelper.createSpinnerAdapter(this, faculties));
 
         if (isEdit) {
-            etClassCode.setText(existing.getClassCode());
-            etClassName.setText(existing.getClassName());
-            etCourseYear.setText(existing.getCourseYear());
-            etHomeroomTeacher.setText(existing.getHomeroomTeacher() != null ? existing.getHomeroomTeacher() : "");
-            spnClassFaculty.setSelection(findFacultyPosition(faculties, existing.getFacultyId()));
+            etCode.setText(existing.getClassCode());
+            etName.setText(existing.getClassName());
+            etYear.setText(existing.getCourseYear());
+            etTeacher.setText(existing.getHomeroomTeacher() != null ? existing.getHomeroomTeacher() : "");
+            spnFaculty.setSelection(findFacultyPosition(faculties, existing.getFacultyId()));
         }
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(isEdit ? "Cập nhật Lớp học" : "Thêm Lớp học mới")
-                .setView(view)
-                .setPositiveButton("Lưu", null)
-                .setNegativeButton("Hủy", null)
-                .create();
+        AlertDialog dialog = DialogHelper.showFormDialog(
+                this,
+                isEdit ? "Cập nhật Lớp học" : "Thêm Lớp học mới",
+                view,
+                "Lưu",
+                this::openClassListDialog
+        );
 
-        dialog.setOnShowListener(d -> {
-            Button btnSave = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            btnSave.setOnClickListener(v -> {
-                String code = etClassCode.getText().toString().trim().toUpperCase(Locale.ROOT);
-                String name = etClassName.getText().toString().trim();
-                String courseYear = etCourseYear.getText().toString().trim();
-                String teacher = etHomeroomTeacher.getText().toString().trim();
-                Faculty faculty = (Faculty) spnClassFaculty.getSelectedItem();
+        Button btnSave = dialog.findViewById(R.id.btnDialogPositive);
+        btnSave.setOnClickListener(v -> {
+            String code = etCode.getText().toString().trim().toUpperCase(Locale.ROOT);
+            String name = etName.getText().toString().trim();
+            String year = etYear.getText().toString().trim();
+            String teacher = etTeacher.getText().toString().trim();
+            Faculty faculty = (Faculty) spnFaculty.getSelectedItem();
 
-                if (code.isEmpty() || name.isEmpty() || courseYear.isEmpty() || faculty == null) {
-                    Toast.makeText(this, "Vui lòng nhập đủ Mã lớp, Tên lớp và Niên khóa!", Toast.LENGTH_SHORT).show();
-                    return;
+            if (code.isEmpty() || name.isEmpty() || year.isEmpty() || faculty == null) {
+                showToast("Vui lòng nhập đủ Mã lớp, Tên lớp và Niên khóa!");
+                return;
+            }
+            btnSave.setEnabled(false);
+            int id = isEdit ? existing.getId() : 0;
+            executor.execute(() -> {
+                try {
+                    if (categoryDao.isClassCodeExists(code, id)) {
+                        runOnUi(() -> {
+                            btnSave.setEnabled(true);
+                            showToast("Mã lớp " + code + " đã tồn tại!");
+                        });
+                        return;
+                    }
+                    SchoolClass sc = new SchoolClass(id, code, name, year, teacher, faculty.getId());
+                    boolean ok = isEdit ? categoryDao.updateClass(sc) : categoryDao.insertClass(sc);
+                    runOnUi(() -> {
+                        if (ok) {
+                            showToast(isEdit ? "Cập nhật lớp học thành công!" : "Thêm lớp học thành công!");
+                            dialog.dismiss();
+                            loadStatistics();
+                            openClassListDialog();
+                        } else {
+                            btnSave.setEnabled(true);
+                            showToast("Lưu lớp học thất bại!");
+                        }
+                    });
+                } catch (SQLIntegrityConstraintViolationException e) {
+                    runOnUi(() -> {
+                        btnSave.setEnabled(true);
+                        showToast("Mã lớp " + code + " đã tồn tại!");
+                    });
+                } catch (SQLException e) {
+                    runOnUi(() -> btnSave.setEnabled(true));
+                    showDbError();
                 }
+            });
+        });
+    }
 
-                btnSave.setEnabled(false);
-                int excludeId = isEdit ? existing.getId() : 0;
-                executor.execute(() -> {
+    private void confirmDeleteClass(SchoolClass sc) {
+        DialogHelper.showDeleteDialog(
+                this,
+                "Xác nhận xóa",
+                "Bạn có chắc muốn xóa lớp " + sc.getClassCode() + " - " + sc.getClassName() + "?",
+                () -> executor.execute(() -> {
                     try {
-                        if (categoryDao.isClassCodeExists(code, excludeId)) {
-                            runOnUiThread(() -> {
-                                if (isFinishing() || isDestroyed()) {
-                                    return;
-                                }
-                                btnSave.setEnabled(true);
-                                Toast.makeText(this, "Mã lớp " + code + " đã tồn tại!", Toast.LENGTH_SHORT).show();
+                        if (categoryDao.isClassInUse(sc.getId())) {
+                            runOnUi(() -> {
+                                showToast("Không thể xóa: Lớp học này đang có Sinh viên!");
+                                openClassListDialog();
                             });
                             return;
                         }
-
-                        SchoolClass sc = new SchoolClass(excludeId, code, name, courseYear, teacher, faculty.getId());
-                        boolean success = isEdit
-                                ? categoryDao.updateClass(sc)
-                                : categoryDao.insertClass(sc);
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
-                            if (success) {
-                                Toast.makeText(this,
-                                        isEdit ? "Cập nhật lớp học thành công!" : "Thêm lớp học thành công!",
-                                        Toast.LENGTH_SHORT).show();
-                                dialog.dismiss();
-                                loadStatistics();
-                                openClassListDialog();
-                            } else {
-                                btnSave.setEnabled(true);
-                                Toast.makeText(this,
-                                        isEdit ? "Cập nhật lớp học thất bại!" : "Thêm lớp học thất bại!",
-                                        Toast.LENGTH_SHORT).show();
-                            }
-                        });
-                    } catch (SQLIntegrityConstraintViolationException e) {
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
-                            btnSave.setEnabled(true);
-                            Toast.makeText(this, "Mã lớp " + code + " đã tồn tại!", Toast.LENGTH_SHORT).show();
-                        });
-                    } catch (SQLException e) {
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
-                            btnSave.setEnabled(true);
-                            Toast.makeText(this, "Không kết nối được CSDL MySQL!", Toast.LENGTH_SHORT).show();
-                        });
-                    }
-                });
-            });
-        });
-
-        dialog.show();
-    }
-
-    private void confirmDeleteClass(SchoolClass schoolClass) {
-        new AlertDialog.Builder(this)
-                .setTitle("Xác nhận xóa")
-                .setMessage("Bạn có chắc muốn xóa lớp " + schoolClass.getClassCode() + " - " + schoolClass.getClassName() + "?")
-                .setPositiveButton("Xóa", (d, w) -> executor.execute(() -> {
-                    try {
-                        if (categoryDao.isClassInUse(schoolClass.getId())) {
-                            showToast("Không thể xóa: Lớp học này đang có Sinh viên!");
-                            return;
-                        }
-                        boolean deleted = categoryDao.deleteClass(schoolClass.getId());
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
+                        boolean deleted = categoryDao.deleteClass(sc.getId());
+                        runOnUi(() -> {
                             if (deleted) {
-                                Toast.makeText(this, "Đã xóa lớp học!", Toast.LENGTH_SHORT).show();
+                                showToast("Đã xóa lớp học!");
                                 loadStatistics();
                                 openClassListDialog();
                             } else {
-                                Toast.makeText(this, "Xóa lớp học thất bại!", Toast.LENGTH_SHORT).show();
+                                showToast("Xóa lớp học thất bại!");
                             }
                         });
                     } catch (SQLIntegrityConstraintViolationException e) {
@@ -469,57 +383,43 @@ public class AdminDashboardActivity extends AppCompatActivity {
                     } catch (SQLException e) {
                         showDbError();
                     }
-                }))
-                .setNegativeButton("Hủy", null)
-                .show();
+                }),
+                this::openClassListDialog
+        );
     }
 
-    // ==================== QUẢN LÝ MÔN HỌC ====================
-
     private void openSubjectListDialog() {
-        if (isLoadingDialog) {
-            return;
-        }
+        if (isLoadingDialog) return;
         isLoadingDialog = true;
         executor.execute(() -> {
             try {
-                List<Subject> subjects = categoryDao.getAllSubjects();
+                List<Subject> list = categoryDao.getAllSubjects();
                 List<Faculty> faculties = categoryDao.getAllFaculties();
                 Map<Integer, String> facultyMap = buildFacultyMap(faculties);
 
-                String[] items = new String[subjects.size()];
-                for (int i = 0; i < subjects.size(); i++) {
-                    Subject sub = subjects.get(i);
-                    String facultyName = facultyMap.getOrDefault(sub.getFacultyId(), "");
-                    items[i] = sub.getSubjectCode() + " - " + sub.getSubjectName()
-                            + "\n" + sub.getCredits() + " tín chỉ | " + facultyName;
+                List<String> codes = new ArrayList<>();
+                List<String> titles = new ArrayList<>();
+                List<String> subs = new ArrayList<>();
+                for (Subject sub : list) {
+                    codes.add(sub.getSubjectCode());
+                    titles.add(sub.getSubjectName());
+                    subs.add(sub.getCredits() + " tín chỉ | " + facultyMap.getOrDefault(sub.getFacultyId(), ""));
                 }
-
-                runOnUiThread(() -> {
+                runOnUi(() -> {
                     isLoadingDialog = false;
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                            .setTitle("Danh sách Môn học (" + subjects.size() + ")")
-                            .setPositiveButton("+ Thêm môn", (d, w) -> showSubjectDialog(null, faculties))
-                            .setNegativeButton("Đóng", null);
-                    if (items.length == 0) {
-                        builder.setMessage("Chưa có môn học nào.");
-                    } else {
-                        builder.setItems(items, (d, which) -> {
-                            Subject selected = subjects.get(which);
-                            showActionDialog(
-                                    selected.getSubjectCode() + " - " + selected.getSubjectName(),
-                                    () -> showSubjectDialog(selected, faculties),
-                                    () -> confirmDeleteSubject(selected)
-                            );
-                        });
-                    }
-                    builder.show();
+                    DialogHelper.showListDialog(
+                            this,
+                            "Danh sách Môn học (" + list.size() + ")",
+                            codes, titles, subs,
+                            "Chưa có môn học nào.",
+                            "+ Thêm môn",
+                            () -> showSubjectDialog(null, faculties),
+                            i -> showSubjectDialog(list.get(i), faculties),
+                            i -> confirmDeleteSubject(list.get(i))
+                    );
                 });
             } catch (SQLException e) {
-                runOnUiThread(() -> isLoadingDialog = false);
+                runOnUi(() -> isLoadingDialog = false);
                 showDbError();
             }
         });
@@ -527,143 +427,114 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
     private void showSubjectDialog(Subject existing, List<Faculty> faculties) {
         if (faculties.isEmpty()) {
-            Toast.makeText(this, "Chưa có dữ liệu Khoa!", Toast.LENGTH_SHORT).show();
+            showToast("Chưa có dữ liệu Khoa!");
             return;
         }
-
         boolean isEdit = existing != null;
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_add_subject, null);
-        EditText etSubjectCode = view.findViewById(R.id.etSubjectCode);
-        EditText etSubjectName = view.findViewById(R.id.etSubjectName);
+        EditText etCode = view.findViewById(R.id.etSubjectCode);
+        EditText etName = view.findViewById(R.id.etSubjectName);
         EditText etCredits = view.findViewById(R.id.etCredits);
-        Spinner spnSubjectFaculty = view.findViewById(R.id.spnSubjectFaculty);
-
-        ArrayAdapter<Faculty> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, faculties);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spnSubjectFaculty.setAdapter(adapter);
+        Spinner spnFaculty = view.findViewById(R.id.spnSubjectFaculty);
+        spnFaculty.setAdapter(DialogHelper.createSpinnerAdapter(this, faculties));
 
         if (isEdit) {
-            etSubjectCode.setText(existing.getSubjectCode());
-            etSubjectName.setText(existing.getSubjectName());
+            etCode.setText(existing.getSubjectCode());
+            etName.setText(existing.getSubjectName());
             etCredits.setText(String.valueOf(existing.getCredits()));
-            spnSubjectFaculty.setSelection(findFacultyPosition(faculties, existing.getFacultyId()));
+            spnFaculty.setSelection(findFacultyPosition(faculties, existing.getFacultyId()));
         }
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(isEdit ? "Cập nhật Môn học" : "Thêm Môn học mới")
-                .setView(view)
-                .setPositiveButton("Lưu", null)
-                .setNegativeButton("Hủy", null)
-                .create();
+        AlertDialog dialog = DialogHelper.showFormDialog(
+                this,
+                isEdit ? "Cập nhật Môn học" : "Thêm Môn học mới",
+                view,
+                "Lưu",
+                this::openSubjectListDialog
+        );
 
-        dialog.setOnShowListener(d -> {
-            Button btnSave = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            btnSave.setOnClickListener(v -> {
-                String code = etSubjectCode.getText().toString().trim().toUpperCase(Locale.ROOT);
-                String name = etSubjectName.getText().toString().trim();
-                String creditsText = etCredits.getText().toString().trim();
-                Faculty faculty = (Faculty) spnSubjectFaculty.getSelectedItem();
+        Button btnSave = dialog.findViewById(R.id.btnDialogPositive);
+        btnSave.setOnClickListener(v -> {
+            String code = etCode.getText().toString().trim().toUpperCase(Locale.ROOT);
+            String name = etName.getText().toString().trim();
+            String creditsText = etCredits.getText().toString().trim();
+            Faculty faculty = (Faculty) spnFaculty.getSelectedItem();
 
-                if (code.isEmpty() || name.isEmpty() || creditsText.isEmpty() || faculty == null) {
-                    Toast.makeText(this, "Vui lòng nhập đủ Mã môn, Tên môn và Số tín chỉ!", Toast.LENGTH_SHORT).show();
-                    return;
-                }
+            if (code.isEmpty() || name.isEmpty() || creditsText.isEmpty() || faculty == null) {
+                showToast("Vui lòng nhập đủ Mã môn, Tên môn và Số tín chỉ!");
+                return;
+            }
+            int credits;
+            try {
+                credits = Integer.parseInt(creditsText);
+            } catch (NumberFormatException e) {
+                showToast("Số tín chỉ không hợp lệ!");
+                return;
+            }
+            if (credits <= 0 || credits > 20) {
+                showToast("Số tín chỉ phải nằm trong khoảng 1 đến 20!");
+                return;
+            }
 
-                int credits;
+            btnSave.setEnabled(false);
+            int id = isEdit ? existing.getId() : 0;
+            executor.execute(() -> {
                 try {
-                    credits = Integer.parseInt(creditsText);
-                } catch (NumberFormatException e) {
-                    Toast.makeText(this, "Số tín chỉ không hợp lệ!", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                if (credits <= 0 || credits > 20) {
-                    Toast.makeText(this, "Số tín chỉ phải nằm trong khoảng 1 đến 20!", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                btnSave.setEnabled(false);
-                int excludeId = isEdit ? existing.getId() : 0;
-                executor.execute(() -> {
-                    try {
-                        if (categoryDao.isSubjectCodeExists(code, excludeId)) {
-                            runOnUiThread(() -> {
-                                if (isFinishing() || isDestroyed()) {
-                                    return;
-                                }
-                                btnSave.setEnabled(true);
-                                Toast.makeText(this, "Mã môn " + code + " đã tồn tại!", Toast.LENGTH_SHORT).show();
-                            });
-                            return;
-                        }
-
-                        Subject subject = new Subject(excludeId, code, name, credits, faculty.getId());
-                        boolean success = isEdit
-                                ? categoryDao.updateSubject(subject)
-                                : categoryDao.insertSubject(subject);
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
-                            if (success) {
-                                Toast.makeText(this,
-                                        isEdit ? "Cập nhật môn học thành công!" : "Thêm môn học thành công!",
-                                        Toast.LENGTH_SHORT).show();
-                                dialog.dismiss();
-                                loadStatistics();
-                                openSubjectListDialog();
-                            } else {
-                                btnSave.setEnabled(true);
-                                Toast.makeText(this,
-                                        isEdit ? "Cập nhật môn học thất bại!" : "Thêm môn học thất bại!",
-                                        Toast.LENGTH_SHORT).show();
-                            }
-                        });
-                    } catch (SQLIntegrityConstraintViolationException e) {
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
+                    if (categoryDao.isSubjectCodeExists(code, id)) {
+                        runOnUi(() -> {
                             btnSave.setEnabled(true);
-                            Toast.makeText(this, "Mã môn " + code + " đã tồn tại!", Toast.LENGTH_SHORT).show();
+                            showToast("Mã môn " + code + " đã tồn tại!");
                         });
-                    } catch (SQLException e) {
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
-                            btnSave.setEnabled(true);
-                            Toast.makeText(this, "Không kết nối được CSDL MySQL!", Toast.LENGTH_SHORT).show();
-                        });
+                        return;
                     }
-                });
+                    Subject subject = new Subject(id, code, name, credits, faculty.getId());
+                    boolean ok = isEdit ? categoryDao.updateSubject(subject) : categoryDao.insertSubject(subject);
+                    runOnUi(() -> {
+                        if (ok) {
+                            showToast(isEdit ? "Cập nhật môn học thành công!" : "Thêm môn học thành công!");
+                            dialog.dismiss();
+                            loadStatistics();
+                            openSubjectListDialog();
+                        } else {
+                            btnSave.setEnabled(true);
+                            showToast("Lưu môn học thất bại!");
+                        }
+                    });
+                } catch (SQLIntegrityConstraintViolationException e) {
+                    runOnUi(() -> {
+                        btnSave.setEnabled(true);
+                        showToast("Mã môn " + code + " đã tồn tại!");
+                    });
+                } catch (SQLException e) {
+                    runOnUi(() -> btnSave.setEnabled(true));
+                    showDbError();
+                }
             });
         });
-
-        dialog.show();
     }
 
     private void confirmDeleteSubject(Subject subject) {
-        new AlertDialog.Builder(this)
-                .setTitle("Xác nhận xóa")
-                .setMessage("Bạn có chắc muốn xóa môn " + subject.getSubjectCode() + " - " + subject.getSubjectName() + "?")
-                .setPositiveButton("Xóa", (d, w) -> executor.execute(() -> {
+        DialogHelper.showDeleteDialog(
+                this,
+                "Xác nhận xóa",
+                "Bạn có chắc muốn xóa môn " + subject.getSubjectCode() + " - " + subject.getSubjectName() + "?",
+                () -> executor.execute(() -> {
                     try {
                         if (categoryDao.isSubjectInUse(subject.getId())) {
-                            showToast("Không thể xóa: Môn học này đang có dữ liệu Điểm thi!");
+                            runOnUi(() -> {
+                                showToast("Không thể xóa: Môn học này đang có dữ liệu Điểm thi!");
+                                openSubjectListDialog();
+                            });
                             return;
                         }
                         boolean deleted = categoryDao.deleteSubject(subject.getId());
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
+                        runOnUi(() -> {
                             if (deleted) {
-                                Toast.makeText(this, "Đã xóa môn học!", Toast.LENGTH_SHORT).show();
+                                showToast("Đã xóa môn học!");
                                 loadStatistics();
                                 openSubjectListDialog();
                             } else {
-                                Toast.makeText(this, "Xóa môn học thất bại!", Toast.LENGTH_SHORT).show();
+                                showToast("Xóa môn học thất bại!");
                             }
                         });
                     } catch (SQLIntegrityConstraintViolationException e) {
@@ -671,53 +542,40 @@ public class AdminDashboardActivity extends AppCompatActivity {
                     } catch (SQLException e) {
                         showDbError();
                     }
-                }))
-                .setNegativeButton("Hủy", null)
-                .show();
+                }),
+                this::openSubjectListDialog
+        );
     }
 
-    // ==================== QUẢN LÝ HỌC KỲ ====================
-
     private void openSemesterListDialog() {
-        if (isLoadingDialog) {
-            return;
-        }
+        if (isLoadingDialog) return;
         isLoadingDialog = true;
         executor.execute(() -> {
             try {
-                List<Semester> semesters = categoryDao.getAllSemesters();
-                String[] items = new String[semesters.size()];
-                for (int i = 0; i < semesters.size(); i++) {
-                    Semester sem = semesters.get(i);
-                    items[i] = sem.getSemesterCode() + " - " + sem.getSemesterName()
-                            + "\nNăm học: " + sem.getAcademicYear();
+                List<Semester> list = categoryDao.getAllSemesters();
+                List<String> codes = new ArrayList<>();
+                List<String> titles = new ArrayList<>();
+                List<String> subs = new ArrayList<>();
+                for (Semester s : list) {
+                    codes.add(s.getSemesterCode());
+                    titles.add(s.getSemesterName());
+                    subs.add("Năm học: " + s.getAcademicYear());
                 }
-
-                runOnUiThread(() -> {
+                runOnUi(() -> {
                     isLoadingDialog = false;
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                            .setTitle("Danh sách Học kỳ (" + semesters.size() + ")")
-                            .setPositiveButton("+ Thêm học kỳ", (d, w) -> showSemesterDialog(null))
-                            .setNegativeButton("Đóng", null);
-                    if (items.length == 0) {
-                        builder.setMessage("Chưa có học kỳ nào.");
-                    } else {
-                        builder.setItems(items, (d, which) -> {
-                            Semester selected = semesters.get(which);
-                            showActionDialog(
-                                    selected.getSemesterCode() + " - " + selected.getSemesterName(),
-                                    () -> showSemesterDialog(selected),
-                                    () -> confirmDeleteSemester(selected)
-                            );
-                        });
-                    }
-                    builder.show();
+                    DialogHelper.showListDialog(
+                            this,
+                            "Danh sách Học kỳ (" + list.size() + ")",
+                            codes, titles, subs,
+                            "Chưa có học kỳ nào.",
+                            "+ Thêm học kỳ",
+                            () -> showSemesterDialog(null),
+                            i -> showSemesterDialog(list.get(i)),
+                            i -> confirmDeleteSemester(list.get(i))
+                    );
                 });
             } catch (SQLException e) {
-                runOnUiThread(() -> isLoadingDialog = false);
+                runOnUi(() -> isLoadingDialog = false);
                 showDbError();
             }
         });
@@ -726,115 +584,90 @@ public class AdminDashboardActivity extends AppCompatActivity {
     private void showSemesterDialog(Semester existing) {
         boolean isEdit = existing != null;
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_semester, null);
-        EditText etSemesterCode = view.findViewById(R.id.etSemesterCode);
-        EditText etSemesterName = view.findViewById(R.id.etSemesterName);
-        EditText etAcademicYear = view.findViewById(R.id.etAcademicYear);
+        EditText etCode = view.findViewById(R.id.etSemesterCode);
+        EditText etName = view.findViewById(R.id.etSemesterName);
+        EditText etYear = view.findViewById(R.id.etAcademicYear);
 
         if (isEdit) {
-            etSemesterCode.setText(existing.getSemesterCode());
-            etSemesterName.setText(existing.getSemesterName());
-            etAcademicYear.setText(existing.getAcademicYear());
+            etCode.setText(existing.getSemesterCode());
+            etName.setText(existing.getSemesterName());
+            etYear.setText(existing.getAcademicYear());
         }
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(isEdit ? "Cập nhật Học kỳ" : "Thêm Học kỳ mới")
-                .setView(view)
-                .setPositiveButton("Lưu", null)
-                .setNegativeButton("Hủy", null)
-                .create();
+        AlertDialog dialog = DialogHelper.showFormDialog(
+                this,
+                isEdit ? "Cập nhật Học kỳ" : "Thêm Học kỳ mới",
+                view,
+                "Lưu",
+                this::openSemesterListDialog
+        );
 
-        dialog.setOnShowListener(d -> {
-            Button btnSave = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            btnSave.setOnClickListener(v -> {
-                String code = etSemesterCode.getText().toString().trim().toUpperCase(Locale.ROOT);
-                String name = etSemesterName.getText().toString().trim();
-                String academicYear = etAcademicYear.getText().toString().trim();
-
-                if (code.isEmpty() || name.isEmpty() || academicYear.isEmpty()) {
-                    Toast.makeText(this, "Vui lòng nhập đủ Mã học kỳ, Tên học kỳ và Năm học!", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                btnSave.setEnabled(false);
-                int excludeId = isEdit ? existing.getId() : 0;
-                executor.execute(() -> {
-                    try {
-                        if (categoryDao.isSemesterCodeExists(code, excludeId)) {
-                            runOnUiThread(() -> {
-                                if (isFinishing() || isDestroyed()) {
-                                    return;
-                                }
-                                btnSave.setEnabled(true);
-                                Toast.makeText(this, "Mã học kỳ " + code + " đã tồn tại!", Toast.LENGTH_SHORT).show();
-                            });
-                            return;
-                        }
-
-                        Semester semester = new Semester(excludeId, code, name, academicYear);
-                        boolean success = isEdit
-                                ? categoryDao.updateSemester(semester)
-                                : categoryDao.insertSemester(semester);
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
-                            if (success) {
-                                Toast.makeText(this,
-                                        isEdit ? "Cập nhật học kỳ thành công!" : "Thêm học kỳ thành công!",
-                                        Toast.LENGTH_SHORT).show();
-                                dialog.dismiss();
-                                openSemesterListDialog();
-                            } else {
-                                btnSave.setEnabled(true);
-                                Toast.makeText(this,
-                                        isEdit ? "Cập nhật học kỳ thất bại!" : "Thêm học kỳ thất bại!",
-                                        Toast.LENGTH_SHORT).show();
-                            }
-                        });
-                    } catch (SQLIntegrityConstraintViolationException e) {
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
+        Button btnSave = dialog.findViewById(R.id.btnDialogPositive);
+        btnSave.setOnClickListener(v -> {
+            String code = etCode.getText().toString().trim().toUpperCase(Locale.ROOT);
+            String name = etName.getText().toString().trim();
+            String year = etYear.getText().toString().trim();
+            if (code.isEmpty() || name.isEmpty() || year.isEmpty()) {
+                showToast("Vui lòng nhập đủ Mã học kỳ, Tên học kỳ và Năm học!");
+                return;
+            }
+            btnSave.setEnabled(false);
+            int id = isEdit ? existing.getId() : 0;
+            executor.execute(() -> {
+                try {
+                    if (categoryDao.isSemesterCodeExists(code, id)) {
+                        runOnUi(() -> {
                             btnSave.setEnabled(true);
-                            Toast.makeText(this, "Mã học kỳ " + code + " đã tồn tại!", Toast.LENGTH_SHORT).show();
+                            showToast("Mã học kỳ " + code + " đã tồn tại!");
                         });
-                    } catch (SQLException e) {
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
-                            btnSave.setEnabled(true);
-                            Toast.makeText(this, "Không kết nối được CSDL MySQL!", Toast.LENGTH_SHORT).show();
-                        });
+                        return;
                     }
-                });
+                    Semester semester = new Semester(id, code, name, year);
+                    boolean ok = isEdit ? categoryDao.updateSemester(semester) : categoryDao.insertSemester(semester);
+                    runOnUi(() -> {
+                        if (ok) {
+                            showToast(isEdit ? "Cập nhật học kỳ thành công!" : "Thêm học kỳ thành công!");
+                            dialog.dismiss();
+                            openSemesterListDialog();
+                        } else {
+                            btnSave.setEnabled(true);
+                            showToast("Lưu học kỳ thất bại!");
+                        }
+                    });
+                } catch (SQLIntegrityConstraintViolationException e) {
+                    runOnUi(() -> {
+                        btnSave.setEnabled(true);
+                        showToast("Mã học kỳ " + code + " đã tồn tại!");
+                    });
+                } catch (SQLException e) {
+                    runOnUi(() -> btnSave.setEnabled(true));
+                    showDbError();
+                }
             });
         });
-
-        dialog.show();
     }
 
     private void confirmDeleteSemester(Semester semester) {
-        new AlertDialog.Builder(this)
-                .setTitle("Xác nhận xóa")
-                .setMessage("Bạn có chắc muốn xóa học kỳ " + semester.getSemesterCode() + " - " + semester.getSemesterName() + "?")
-                .setPositiveButton("Xóa", (d, w) -> executor.execute(() -> {
+        DialogHelper.showDeleteDialog(
+                this,
+                "Xác nhận xóa",
+                "Bạn có chắc muốn xóa học kỳ " + semester.getSemesterCode() + " - " + semester.getSemesterName() + "?",
+                () -> executor.execute(() -> {
                     try {
                         if (categoryDao.isSemesterInUse(semester.getId())) {
-                            showToast("Không thể xóa: Học kỳ này đang có dữ liệu Điểm thi!");
+                            runOnUi(() -> {
+                                showToast("Không thể xóa: Học kỳ này đang có dữ liệu Điểm thi!");
+                                openSemesterListDialog();
+                            });
                             return;
                         }
                         boolean deleted = categoryDao.deleteSemester(semester.getId());
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) {
-                                return;
-                            }
+                        runOnUi(() -> {
                             if (deleted) {
-                                Toast.makeText(this, "Đã xóa học kỳ!", Toast.LENGTH_SHORT).show();
+                                showToast("Đã xóa học kỳ!");
                                 openSemesterListDialog();
                             } else {
-                                Toast.makeText(this, "Xóa học kỳ thất bại!", Toast.LENGTH_SHORT).show();
+                                showToast("Xóa học kỳ thất bại!");
                             }
                         });
                     } catch (SQLIntegrityConstraintViolationException e) {
@@ -842,52 +675,36 @@ public class AdminDashboardActivity extends AppCompatActivity {
                     } catch (SQLException e) {
                         showDbError();
                     }
-                }))
-                .setNegativeButton("Hủy", null)
-                .show();
-    }
-
-    // ==================== TIỆN ÍCH CHUNG ====================
-
-    private void showActionDialog(String title, Runnable onEdit, Runnable onDelete) {
-        String[] actions = {"Sửa thông tin", "Xóa"};
-        new AlertDialog.Builder(this)
-                .setTitle(title)
-                .setItems(actions, (d, which) -> {
-                    if (which == 0) {
-                        onEdit.run();
-                    } else if (which == 1) {
-                        onDelete.run();
-                    }
-                })
-                .setNegativeButton("Hủy", null)
-                .show();
+                }),
+                this::openSemesterListDialog
+        );
     }
 
     private int findFacultyPosition(List<Faculty> faculties, int facultyId) {
         for (int i = 0; i < faculties.size(); i++) {
-            if (faculties.get(i).getId() == facultyId) {
-                return i;
-            }
+            if (faculties.get(i).getId() == facultyId) return i;
         }
         return 0;
     }
 
     private Map<Integer, String> buildFacultyMap(List<Faculty> faculties) {
         Map<Integer, String> map = new HashMap<>();
-        for (Faculty faculty : faculties) {
-            map.put(faculty.getId(), faculty.getFacultyName());
+        for (Faculty f : faculties) {
+            map.put(f.getId(), f.getFacultyName());
         }
         return map;
     }
 
-    private void showToast(String message) {
+    private void runOnUi(Runnable action) {
         runOnUiThread(() -> {
-            if (isFinishing() || isDestroyed()) {
-                return;
+            if (!isFinishing() && !isDestroyed()) {
+                action.run();
             }
-            Toast.makeText(AdminDashboardActivity.this, message, Toast.LENGTH_SHORT).show();
         });
+    }
+
+    private void showToast(String message) {
+        runOnUi(() -> Toast.makeText(this, message, Toast.LENGTH_SHORT).show());
     }
 
     private void showDbError() {
@@ -896,12 +713,10 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
     private void openActivityIfExists(String className, String fallbackMessage) {
         try {
-            Class<?> target = Class.forName(className);
-            startActivity(new Intent(this, target));
-            return;
-        } catch (ClassNotFoundException ignored) {
+            startActivity(new Intent(this, Class.forName(className)));
+        } catch (ClassNotFoundException e) {
+            showToast(fallbackMessage);
         }
-        Toast.makeText(this, fallbackMessage, Toast.LENGTH_SHORT).show();
     }
 
     @Override

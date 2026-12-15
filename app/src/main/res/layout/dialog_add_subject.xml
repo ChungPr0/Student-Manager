@@ -1,55 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:background="@color/bg_dialog">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="14dp">
 
-        <EditText
-            android:id="@+id/etSubjectCode"
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/AppInputBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:hint="Mã môn học (VD: IT3010) *"
-            android:inputType="textCapCharacters"
-            android:maxLength="20"
-            android:minHeight="48dp" />
+            android:layout_marginBottom="10dp"
+            android:hint="Mã môn học (VD: IT3010) *">
 
-        <EditText
-            android:id="@+id/etSubjectName"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etSubjectCode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapCharacters"
+                android:maxLength="20"
+                android:textColor="@color/text_dark" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/AppInputBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:hint="Tên môn học *"
-            android:inputType="text"
-            android:maxLength="150"
-            android:minHeight="48dp" />
+            android:layout_marginBottom="10dp"
+            android:hint="Tên môn học *">
 
-        <EditText
-            android:id="@+id/etCredits"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etSubjectName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:maxLength="150"
+                android:textColor="@color/text_dark" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/AppInputBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:hint="Số tín chỉ *"
-            android:inputType="number"
-            android:maxLength="2"
-            android:minHeight="48dp" />
+            android:layout_marginBottom="10dp"
+            android:hint="Số tín chỉ (1 - 20) *">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etCredits"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:maxLength="2"
+                android:textColor="@color/text_dark" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="4dp"
-            android:text="Khoa phụ trách:"
+            android:text="Khoa phụ trách *"
+            android:textColor="@color/primary"
             android:textStyle="bold" />
 
         <Spinner
             android:id="@+id/spnSubjectFaculty"
             android:layout_width="match_parent"
-            android:layout_height="48dp" />
-
+            android:layout_height="46dp"
+            android:background="@drawable/bg_input" />
     </LinearLayout>
 </ScrollView>

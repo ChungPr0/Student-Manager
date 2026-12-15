@@ -1,6 +1,5 @@
 package com.nhom9.studentmanager.adapter;
 
-import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,6 +8,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.nhom9.studentmanager.R;
@@ -53,14 +53,10 @@ public class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.StudentV
         holder.tvItemClassFaculty.setText("Lớp: " + st.getClassCode() + " | Khoa: " + st.getFacultyName());
         holder.tvItemStatus.setText("Trạng thái: " + st.getStatus());
 
-        if ("Đang học".equalsIgnoreCase(st.getStatus())) {
-            holder.tvItemStatus.setTextColor(Color.parseColor("#2E7D32"));
-        } else {
-            holder.tvItemStatus.setTextColor(Color.parseColor("#E65100"));
-        }
+        int colorRes = "Đang học".equalsIgnoreCase(st.getStatus()) ? R.color.green : R.color.orange;
+        holder.tvItemStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), colorRes));
 
         holder.layoutAdminActions.setVisibility(isAdminMode ? View.VISIBLE : View.GONE);
-
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) listener.onItemClick(st);
         });
@@ -82,7 +78,7 @@ public class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.StudentV
         LinearLayout layoutAdminActions;
         ImageButton btnEditStudent, btnDeleteStudent;
 
-        public StudentViewHolder(@NonNull View itemView) {
+        StudentViewHolder(@NonNull View itemView) {
             super(itemView);
             tvItemName = itemView.findViewById(R.id.tvItemName);
             tvItemClassFaculty = itemView.findViewById(R.id.tvItemClassFaculty);

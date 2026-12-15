@@ -1,19 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="8dp"
     android:layout_marginVertical="4dp"
-    app:cardCornerRadius="8dp"
-    app:cardElevation="2dp">
+    app:cardBackgroundColor="@color/white"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="1dp"
+    app:strokeColor="@color/border"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="12dp"
-        android:gravity="center_vertical">
+        android:padding="12dp">
+
+        <ImageView
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_badge"
+            android:contentDescription="@null"
+            android:padding="8dp"
+            android:src="@drawable/ic_student"
+            app:tint="@color/primary" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -25,32 +38,28 @@
                 android:id="@+id/tvItemName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="SV23001 - Nguyễn Văn A"
-                android:textColor="#1A237E"
-                android:textSize="16sp"
+                android:textColor="@color/primary"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvItemClassFaculty"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Lớp: CNTT01-K23 | Khoa: Công nghệ thông tin"
-                android:textColor="#424242"
-                android:textSize="13sp" />
+                android:layout_marginTop="2dp"
+                android:textColor="@color/text_gray"
+                android:textSize="12.5sp" />
 
             <TextView
                 android:id="@+id/tvItemStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Trạng thái: Đang học"
-                android:textColor="#2E7D32"
+                android:layout_marginTop="3dp"
+                android:textColor="@color/green"
                 android:textSize="12sp"
-                android:textStyle="italic" />
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Cụm nút Admin (Ẩn ở chế độ Client) -->
         <LinearLayout
             android:id="@+id/layoutAdminActions"
             android:layout_width="wrap_content"
@@ -60,21 +69,25 @@
 
             <ImageButton
                 android:id="@+id/btnEditStudent"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_badge"
                 android:contentDescription="Sửa"
-                android:src="@android:drawable/ic_menu_edit"
-                app:tint="#1976D2" />
+                android:padding="7dp"
+                android:src="@drawable/ic_edit"
+                app:tint="@color/primary" />
 
             <ImageButton
                 android:id="@+id/btnDeleteStudent"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_badge"
+                android:backgroundTint="@color/red_soft"
                 android:contentDescription="Xóa"
-                android:src="@android:drawable/ic_menu_delete"
-                app:tint="#D32F2F" />
+                android:padding="7dp"
+                android:src="@drawable/ic_delete"
+                app:tint="@color/red" />
         </LinearLayout>
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>
