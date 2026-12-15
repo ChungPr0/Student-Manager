@@ -1,5 +1,7 @@
 package com.nhom9.studentmanager.model;
 
+import androidx.annotation.NonNull;
+
 public class Subject {
     private int id;
     private String subjectCode;
@@ -58,6 +60,7 @@ public class Subject {
         this.facultyId = facultyId;
     }
 
+    @NonNull
     @Override
     public String toString() {
         if (subjectCode != null && !subjectCode.isEmpty()) {

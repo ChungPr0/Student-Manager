@@ -16,6 +16,7 @@
             android:layout_marginBottom="8dp"
             android:hint="Mã môn học (VD: IT3010) *"
             android:inputType="textCapCharacters"
+            android:maxLength="20"
             android:minHeight="48dp" />
 
         <EditText
@@ -25,6 +26,7 @@
             android:layout_marginBottom="8dp"
             android:hint="Tên môn học *"
             android:inputType="text"
+            android:maxLength="150"
             android:minHeight="48dp" />
 
         <EditText
@@ -34,6 +36,7 @@
             android:layout_marginBottom="12dp"
             android:hint="Số tín chỉ *"
             android:inputType="number"
+            android:maxLength="2"
             android:minHeight="48dp" />
 
         <TextView

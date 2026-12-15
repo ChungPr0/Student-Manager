@@ -1,5 +1,7 @@
 package com.nhom9.studentmanager.model;
 
+import androidx.annotation.NonNull;
+
 public class Semester {
     private int id;
     private String semesterCode;
@@ -48,6 +50,7 @@ public class Semester {
         this.academicYear = academicYear;
     }
 
+    @NonNull
     @Override
     public String toString() {
         if (academicYear != null && !academicYear.isEmpty()) {
