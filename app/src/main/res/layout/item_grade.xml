@@ -14,7 +14,6 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <!-- Thanh màu trạng thái bên trái (Xanh: Đạt | Đỏ: F - Học lại) -->
         <View
             android:id="@+id/viewStatusIndicator"
             android:layout_width="6dp"
@@ -34,7 +33,6 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <!-- Thông tin môn học và điểm thành phần -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -43,7 +41,6 @@
                     android:paddingStart="0dp"
                     android:paddingEnd="8dp">
 
-                    <!-- Tên SV (chỉ hiện ở chế độ Admin ManageGradeActivity) -->
                     <TextView
                         android:id="@+id/tvStudentLabel"
                         android:layout_width="wrap_content"
@@ -83,7 +80,6 @@
                         android:textSize="13sp" />
                 </LinearLayout>
 
-                <!-- Khối điểm tổng kết & Trạng thái Đạt / F - Học lại -->
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -114,7 +110,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Nút Sửa / Xóa cho Admin (Ẩn ở màn Tra cứu điểm) -->
             <LinearLayout
                 android:id="@+id/layoutAdminGradeActions"
                 android:layout_width="match_parent"

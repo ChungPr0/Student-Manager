@@ -40,12 +40,10 @@ public class GradeAdapter extends RecyclerView.Adapter<GradeAdapter.GradeViewHol
     private final boolean isAdminMode;
     private final OnGradeActionListener listener;
 
-    // Constructor dùng cho màn hình Tra cứu điểm (Client)
     public GradeAdapter() {
         this(false, null);
     }
 
-    // Constructor dùng cho màn hình Quản lý điểm (Admin)
     public GradeAdapter(boolean isAdminMode, OnGradeActionListener listener) {
         this.isAdminMode = isAdminMode;
         this.listener = listener;
@@ -67,7 +65,6 @@ public class GradeAdapter extends RecyclerView.Adapter<GradeAdapter.GradeViewHol
     public void onBindViewHolder(@NonNull GradeViewHolder holder, int position) {
         Grade grade = gradeList.get(position);
 
-        // Nếu là Admin thì hiện thêm dòng Mã SV - Họ tên và 2 nút Sửa / Xóa
         if (isAdminMode) {
             String studentCode = grade.getStudentCode() != null ? grade.getStudentCode() : "";
             String studentName = grade.getStudentName() != null ? grade.getStudentName() : "";

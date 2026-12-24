@@ -15,7 +15,6 @@ public class Grade implements Serializable {
     private String letterGrade;
     private String passStatus;
 
-    // Thuộc tính mở rộng từ JOIN students, subjects, semesters
     private String studentCode;
     private String studentName;
     private String subjectCode;
@@ -43,7 +42,6 @@ public class Grade implements Serializable {
         this.passStatus = passStatus;
     }
 
-    // Tự động tính toán điểm tổng kết theo công thức (10% CC + 30% GK + 60% CK) làm tròn 1 chữ số thập phân
     public void calculateTotalAndLetter() {
         double rawTotal = attendanceScore * 0.1 + midtermScore * 0.3 + finalScore * 0.6;
         this.totalScore = (float) (Math.round(rawTotal * 10.0) / 10.0);
@@ -51,7 +49,6 @@ public class Grade implements Serializable {
         this.passStatus = convertToPassStatus(this.totalScore);
     }
 
-    // Hàm quy đổi điểm hệ 10 sang điểm chữ (A, B, C, D, F)
     public static String convertToLetterGrade(float score) {
         if (score >= 8.5f) return "A";
         if (score >= 7.0f) return "B";
@@ -60,12 +57,10 @@ public class Grade implements Serializable {
         return "F";
     }
 
-    // Hàm xác định trạng thái Đạt / Học lại
     public static String convertToPassStatus(float score) {
         return score >= 4.0f ? "Đạt" : "Học lại";
     }
 
-    // Quy đổi điểm chữ sang hệ 4 để tính GPA
     public static float convertToGpa4(String letterGrade) {
         if (letterGrade == null) return 0.0f;
         switch (letterGrade.trim().toUpperCase()) {

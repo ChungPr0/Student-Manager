@@ -7,7 +7,6 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <!-- Thanh tiêu đề + nút (+) Thêm điểm -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -44,7 +43,6 @@
             android:textSize="13sp" />
     </LinearLayout>
 
-    <!-- Bộ lọc theo Mã SV / Tên SV và Học kỳ -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
