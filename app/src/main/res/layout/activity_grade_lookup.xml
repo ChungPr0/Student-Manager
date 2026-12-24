@@ -7,7 +7,6 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <!-- Thanh tiêu đề -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -36,7 +35,6 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Khung nhập Mã SV, chọn Học kỳ và nút Tra cứu -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -94,7 +92,6 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Thẻ tổng kết (Thông tin SV, Tổng tín chỉ đạt, GPA hệ 10) -->
     <androidx.cardview.widget.CardView
         android:id="@+id/cardSummary"
         android:layout_width="match_parent"
@@ -143,7 +140,6 @@
                 android:baselineAligned="false"
                 android:orientation="horizontal">
 
-                <!-- Tổng tín chỉ đạt -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -182,7 +178,6 @@
                         android:textSize="11sp" />
                 </LinearLayout>
 
-                <!-- GPA hệ 10 -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -224,7 +219,6 @@
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
-    <!-- Trạng thái tải / thông báo trống -->
     <ProgressBar
         android:id="@+id/progressLookup"
         android:layout_width="wrap_content"
@@ -243,7 +237,6 @@
         android:textColor="#607D8B"
         android:textSize="14sp" />
 
-    <!-- Danh sách điểm môn học -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvGrades"
         android:layout_width="match_parent"

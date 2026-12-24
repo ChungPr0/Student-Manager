@@ -77,7 +77,6 @@ public class GradeLookupActivity extends AppCompatActivity {
         setupEvents();
         loadSemesters();
 
-        // Nhận Mã SV truyền từ StudentDetailActivity (nếu có) và tự động tra cứu
         String initialStudentCode = getIntent().getStringExtra("STUDENT_CODE");
         if (initialStudentCode != null && !initialStudentCode.trim().isEmpty()) {
             edtStudentCode.setText(initialStudentCode.trim().toUpperCase(Locale.US));
@@ -108,7 +107,6 @@ public class GradeLookupActivity extends AppCompatActivity {
         rvGrades.setLayoutManager(new LinearLayoutManager(this));
         rvGrades.setAdapter(gradeAdapter);
 
-        // Khởi tạo giá trị mặc định cho Spinner trong lúc tải danh sách học kỳ
         setupSemesterSpinner(new ArrayList<>());
     }
 
@@ -144,7 +142,6 @@ public class GradeLookupActivity extends AppCompatActivity {
                     return;
                 }
 
-                // Tự động tra cứu lại khi đổi học kỳ nếu người dùng đã nhập Mã SV
                 String currentCode = edtStudentCode.getText().toString().trim();
                 if (changed && hasSearchedOnce && !currentCode.isEmpty()) {
                     lookupGrades();
@@ -240,7 +237,6 @@ public class GradeLookupActivity extends AppCompatActivity {
                         return;
                     }
 
-                    // Hiển thị thẻ tổng kết
                     cardSummary.setVisibility(View.VISIBLE);
                     if (student != null) {
                         tvStudentInfo.setText(student.getStudentCode() + " - " + student.getFullName());
@@ -257,7 +253,6 @@ public class GradeLookupActivity extends AppCompatActivity {
                     tvGpa10.setText(String.format(Locale.US, "%.2f", gpa10));
                     tvGpa4.setText(String.format(Locale.US, "GPA hệ 4: %.2f", gpa4));
 
-                    // Hiển thị danh sách điểm môn học
                     gradeAdapter.setData(grades);
                     if (grades.isEmpty()) {
                         tvEmptyState.setText("Sinh viên chưa có dữ liệu điểm trong học kỳ đã chọn.");

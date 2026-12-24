@@ -76,7 +76,6 @@
             android:hint="Điểm Cuối kỳ (60%) *"
             android:inputType="numberDecimal" />
 
-        <!-- Ô xem trước kết quả tự động tính -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

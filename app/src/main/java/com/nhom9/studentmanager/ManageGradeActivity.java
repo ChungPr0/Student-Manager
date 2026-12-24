@@ -51,7 +51,6 @@ public class ManageGradeActivity extends AppCompatActivity {
     private CategoryDao categoryDao;
     private GradeAdapter gradeAdapter;
 
-    // Danh sách dữ liệu để đổ vào các Spinner
     private final List<Student> studentList = new ArrayList<>();
     private final List<Semester> semesterList = new ArrayList<>();
     private final List<Semester> filterSemesterList = new ArrayList<>();
@@ -136,7 +135,6 @@ public class ManageGradeActivity extends AppCompatActivity {
         });
     }
 
-    // Tải danh sách SV, Học kỳ, Môn học và danh sách điểm hiện tại
     private void loadInitialData() {
         String keyword = edtFilterGradeKeyword.getText().toString().trim();
         int currentSemesterId = selectedFilterSemesterId;
@@ -162,7 +160,6 @@ public class ManageGradeActivity extends AppCompatActivity {
                     subjectList.clear();
                     subjectList.addAll(subjects);
 
-                    // Đổ dữ liệu vào Spinner lọc học kỳ (giữ nguyên học kỳ đang chọn nếu có)
                     setupFilterSemesterSpinner(currentSemesterId);
 
                     showGradeList(grades);
@@ -205,7 +202,6 @@ public class ManageGradeActivity extends AppCompatActivity {
         spnFilterGradeSemester.setSelection(selectedIndex);
     }
 
-    // Lọc danh sách điểm theo Mã SV / Tên SV và Học kỳ
     private void loadGrades() {
         String keyword = edtFilterGradeKeyword.getText().toString().trim();
         int semesterId = selectedFilterSemesterId;
@@ -240,7 +236,6 @@ public class ManageGradeActivity extends AppCompatActivity {
         }
     }
 
-    // Mở dialog_grade.xml để Thêm điểm mới (existingGrade == null) hoặc Sửa điểm
     private void showGradeDialog(Grade existingGrade) {
         if (studentList.isEmpty() || semesterList.isEmpty() || subjectList.isEmpty()) {
             Toast.makeText(this, "Cần có đủ dữ liệu Sinh viên, Học kỳ và Môn học!", Toast.LENGTH_SHORT).show();
@@ -256,7 +251,6 @@ public class ManageGradeActivity extends AppCompatActivity {
         EditText edtFinal = view.findViewById(R.id.edtDialogFinal);
         TextView tvPreview = view.findViewById(R.id.tvDialogGradePreview);
 
-        // Đổ dữ liệu vào 3 Spinner
         ArrayAdapter<Student> studentAdapter = new ArrayAdapter<>(
                 this, android.R.layout.simple_spinner_item, studentList);
         studentAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -272,7 +266,6 @@ public class ManageGradeActivity extends AppCompatActivity {
         subjectAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spnSubject.setAdapter(subjectAdapter);
 
-        // Tự động tính lại Tổng kết & Điểm chữ mỗi khi nhập điểm
         TextWatcher scoreWatcher = new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -293,7 +286,6 @@ public class ManageGradeActivity extends AppCompatActivity {
 
         boolean isEdit = (existingGrade != null);
         if (isEdit) {
-            // Chọn đúng Sinh viên, Học kỳ, Môn học của bản ghi đang sửa
             for (int i = 0; i < studentList.size(); i++) {
                 if (studentList.get(i).getId() == existingGrade.getStudentId()) {
                     spnStudent.setSelection(i);
@@ -313,7 +305,6 @@ public class ManageGradeActivity extends AppCompatActivity {
                 }
             }
 
-            // Khi sửa điểm thì khóa 3 Spinner để tránh đổi nhầm SV/Môn/Học kỳ
             spnStudent.setEnabled(false);
             spnSemester.setEnabled(false);
             spnSubject.setEnabled(false);
@@ -323,7 +314,6 @@ public class ManageGradeActivity extends AppCompatActivity {
             edtFinal.setText(String.valueOf(existingGrade.getFinalScore()));
             updatePreview(edtAttendance, edtMidterm, edtFinal, tvPreview);
         } else if (selectedFilterSemesterId != 0) {
-            // Nếu đang lọc theo 1 học kỳ thì chọn sẵn học kỳ đó trong dialog cho tiện
             for (int i = 0; i < semesterList.size(); i++) {
                 if (semesterList.get(i).getId() == selectedFilterSemesterId) {
                     spnSemester.setSelection(i);
@@ -386,7 +376,6 @@ public class ManageGradeActivity extends AppCompatActivity {
                 executor.execute(() -> {
                     try {
                         int excludeId = isEdit ? existingGrade.getId() : 0;
-                        // Bắt lỗi nhập trùng môn trong cùng học kỳ của cùng sinh viên
                         if (gradeDao.isGradeExists(grade.getStudentId(), grade.getSubjectId(), grade.getSemesterId(), excludeId)) {
                             runOnUiThread(() -> {
                                 btnSave.setEnabled(true);
@@ -423,7 +412,6 @@ public class ManageGradeActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    // Hiển thị xem trước Tổng kết, Điểm chữ và Trạng thái ngay trên Dialog
     private void updatePreview(EditText edtCC, EditText edtGK, EditText edtCK, TextView tvPreview) {
         String ccStr = edtCC.getText().toString().trim();
         String gkStr = edtGK.getText().toString().trim();

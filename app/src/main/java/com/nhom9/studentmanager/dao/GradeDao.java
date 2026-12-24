@@ -13,11 +13,6 @@ import java.util.List;
 @SuppressWarnings("unused")
 public class GradeDao {
 
-    /**
-     * Lấy danh sách điểm theo Mã Sinh viên và Mã Học kỳ (Client Tra cứu điểm)
-     * @param studentCode Mã SV (VD: SV23001)
-     * @param semesterId  ID học kỳ (0: lấy tất cả học kỳ)
-     */
     public List<Grade> getGradesByStudentAndSemester(String studentCode, int semesterId) throws SQLException {
         List<Grade> list = new ArrayList<>();
         String sql = "SELECT g.*, st.student_code, st.full_name, sub.subject_code, sub.subject_name, sub.credits, " +
@@ -46,9 +41,6 @@ public class GradeDao {
         return list;
     }
 
-    /**
-     * Tìm kiếm danh sách điểm dành cho Admin (lọc theo từ khóa sinh viên & học kỳ)
-     */
     public List<Grade> searchGrades(String keyword, int semesterId) throws SQLException {
         List<Grade> list = new ArrayList<>();
         String sql = "SELECT g.*, st.student_code, st.full_name, sub.subject_code, sub.subject_name, sub.credits, " +
@@ -79,9 +71,6 @@ public class GradeDao {
         return list;
     }
 
-    /**
-     * Kiểm tra môn học đã có điểm cho sinh viên trong học kỳ chưa (tránh trùng UNIQUE(student_id, subject_id, semester_id))
-     */
     public boolean isGradeExists(int studentId, int subjectId, int semesterId, int excludeId) throws SQLException {
         String sql = "SELECT COUNT(*) FROM grades WHERE student_id = ? AND subject_id = ? AND semester_id = ? AND id != ?";
         try (Connection conn = MySqlHelper.getConnection();
@@ -99,9 +88,6 @@ public class GradeDao {
         return false;
     }
 
-    /**
-     * Thêm mới điểm thi
-     */
     public boolean insertGrade(Grade g) throws SQLException {
         g.calculateTotalAndLetter();
         String sql = "INSERT INTO grades (student_id, subject_id, semester_id, attendance_score, midterm_score, final_score, total_score, letter_grade, pass_status) " +
@@ -121,9 +107,6 @@ public class GradeDao {
         }
     }
 
-    /**
-     * Cập nhật điểm thi
-     */
     public boolean updateGrade(Grade g) throws SQLException {
         g.calculateTotalAndLetter();
         String sql = "UPDATE grades SET attendance_score=?, midterm_score=?, final_score=?, total_score=?, letter_grade=?, pass_status=? " +
@@ -141,9 +124,6 @@ public class GradeDao {
         }
     }
 
-    /**
-     * Xóa điểm thi theo ID
-     */
     public boolean deleteGrade(int id) throws SQLException {
         String sql = "DELETE FROM grades WHERE id = ?";
         try (Connection conn = MySqlHelper.getConnection();
@@ -153,23 +133,14 @@ public class GradeDao {
         }
     }
 
-    /**
-     * Hàm quy đổi điểm hệ 10 sang Điểm chữ (A, B, C, D, F)
-     */
     public String getLetterGrade(float totalScore) {
         return Grade.convertToLetterGrade(totalScore);
     }
 
-    /**
-     * Hàm quy đổi điểm sang Trạng thái Đạt / Học lại
-     */
     public String getPassStatus(float totalScore) {
         return Grade.convertToPassStatus(totalScore);
     }
 
-    /**
-     * Tính GPA tích lũy hệ 10 từ danh sách điểm
-     */
     public float calculateGPA10(List<Grade> grades) {
         if (grades == null || grades.isEmpty()) return 0.0f;
         float totalWeightedScore = 0.0f;
@@ -182,9 +153,6 @@ public class GradeDao {
         return Math.round((totalWeightedScore / totalCredits) * 100.0f) / 100.0f;
     }
 
-    /**
-     * Tính GPA tích lũy hệ 4 từ danh sách điểm
-     */
     public float calculateGPA4(List<Grade> grades) {
         if (grades == null || grades.isEmpty()) return 0.0f;
         float totalWeightedGpa4 = 0.0f;
@@ -198,9 +166,6 @@ public class GradeDao {
         return Math.round((totalWeightedGpa4 / totalCredits) * 100.0f) / 100.0f;
     }
 
-    /**
-     * Tính tổng số tín chỉ tích lũy (các môn đạt)
-     */
     public int calculateEarnedCredits(List<Grade> grades) {
         if (grades == null || grades.isEmpty()) return 0;
         int earnedCredits = 0;
@@ -212,9 +177,6 @@ public class GradeDao {
         return earnedCredits;
     }
 
-    /**
-     * Trích xuất đối tượng Grade từ ResultSet
-     */
     private Grade extractGradeFromResultSet(ResultSet rs) throws SQLException {
         Grade g = new Grade();
         g.setId(rs.getInt("id"));
